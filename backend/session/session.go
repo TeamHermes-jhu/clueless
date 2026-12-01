@@ -263,6 +263,12 @@ func (s *Session) handleInbound(msg inboundMessage) {
 		return
 	}
 
+	if env.WhichPayload() == envelopev1.Envelope_GetCharacterForPlayerRequest_case {
+		s.viewPlayerCharacter(msg.from, env.GetGetCharacterForPlayerRequest())
+
+		return
+	}
+
 	if !s.started {
 		s.sendTo(msg.from, envelopev1.Envelope_builder{
 			Error: sessionv1.Error_builder{
@@ -392,6 +398,16 @@ func (s *Session) viewCharacters(playerID string) {
 			}.Build(),
 		}.Build())
 	}
+}
+
+func (s *Session) viewPlayerCharacter(playerID string, playerCharacter *sessionv1.GetCharacterForPlayerRequest) {
+	character, _ := s.logic.GetPlayerCharacter(playerCharacter.GetPlayerIdRequested())
+	s.sendTo(playerID, envelopev1.Envelope_builder{
+		PlayerCharacter: sessionv1.PlayerCharacter_builder{
+			PlayerIdRequested: new(playerCharacter.GetPlayerIdRequested()),
+			Character:         new(character),
+		}.Build(),
+	}.Build())
 }
 
 func (s *Session) sendTo(id string, env *envelopev1.Envelope) {

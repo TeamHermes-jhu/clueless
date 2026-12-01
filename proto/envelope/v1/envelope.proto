@@ -27,5 +27,7 @@ message Envelope {
     session.v1.StartGame start_game = 15;
     session.v1.Session session = 16;
     session.v1.GetSessionInfoRequest get_session_info_request = 17;
+    session.v1.GetCharacterForPlayerRequest get_character_for_player_request = 18;
+    session.v1.PlayerCharacter player_character = 19;
   }
 }

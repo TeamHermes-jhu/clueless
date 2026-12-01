@@ -15,9 +15,15 @@ import {
 } from 'primeng/sidebar';
 import { EventBus } from '../../common/events/event-bus/event-bus';
 import { EventProducer, MessageType } from '../../common/events/event-types/AppEvents';
-import { Characters } from '../../common/events/event-types/gen/cards/v1/cards_pb';
-import type { Session } from '../../common/events/event-types/gen/session/v1/session_pb';
-import { GetSessionInfoRequestSchema } from '../../common/events/event-types/gen/session/v1/session_pb';
+import type { Characters } from '../../common/events/event-types/gen/cards/v1/cards_pb';
+import type {
+  PlayerCharacter,
+  Session,
+} from '../../common/events/event-types/gen/session/v1/session_pb';
+import {
+  GetCharacterForPlayerRequestSchema,
+  GetSessionInfoRequestSchema,
+} from '../../common/events/event-types/gen/session/v1/session_pb';
 import { DetectiveTable } from '../detective-table/detective-table';
 
 @Component({
@@ -50,17 +56,9 @@ export class GameSidebar {
   private players: string[]
   private stateSymbols: Record<number, string>
   private characters: Characters[]
+  private characterByPlayerId = new Map<string, Characters>();
 
   constructor() {
-
-    this.characters = [
-      Characters.SCARLET,
-      Characters.MUSTARD,
-      Characters.WHITE,
-      Characters.GREEN,
-      Characters.PEACOCK,
-      Characters.PLUM,
-    ];
 
     this.suspects = [
       'Miss Scarlett',
@@ -97,13 +95,28 @@ export class GameSidebar {
     };
 
     this.players = [];
+    this.characters = [];
 
     this.eventBus
     .on(MessageType.Session)
     .pipe(takeUntilDestroyed())
     .subscribe((session: Session) => {
-        this.createNotebooks(session);
+        this.setPlayers(session);
     });
+    this.eventBus
+      .on(MessageType.PlayerCharacter)
+      .pipe(takeUntilDestroyed())
+      .subscribe((playerCharacter: PlayerCharacter) => {
+        this.characterByPlayerId.set(
+          playerCharacter.playerIdRequested,
+          playerCharacter.character,
+        );
+        this.characters = this.players
+          .map((playerId) => this.characterByPlayerId.get(playerId))
+          .filter((character): character is Characters => character !== undefined);
+      });
+
+
     this.getPlayerIds();
 
   }
@@ -116,8 +129,20 @@ export class GameSidebar {
     });
   }
 
-  private createNotebooks(session: Session): void {
-    this.players = session.players;
+  private setPlayers(session: Session): void {
+    this.players = [...session.players];
+    this.characters = [];
+    this.characterByPlayerId.clear();
+
+    for (const playerId of this.players) {
+      this.eventBus.publish({
+        type: MessageType.GetCharacterForPlayerRequest,
+        producer: EventProducer.CLIENT,
+        payload: create(GetCharacterForPlayerRequestSchema, {
+          playerIdRequested: playerId,
+        }),
+      });
+    }
   }
 
 }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import type { Characters } from '../../common/events/event-types/gen/cards/v1/cards_pb';
 import { CardAccessService } from '../../services/CardAccessService';
 

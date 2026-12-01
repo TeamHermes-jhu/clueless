@@ -75,3 +75,13 @@ message StartGame {
 message GetSessionInfoRequest {
   string player_id = 1;
 }
+
+message GetCharacterForPlayerRequest {
+  string player_id = 1;
+  string player_id_requested = 2;
+}
+
+message PlayerCharacter {
+  string player_id_requested = 1;
+  cards.v1.Characters character = 2;
+}

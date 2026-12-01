@@ -28,6 +28,8 @@ export enum MessageType {
   DisproveRequest,
   StartGame,
   GetSessionInfoRequest,
+  GetCharacterForPlayerRequest,
+  PlayerCharacter,
 }
 
 export enum EventProducer {
