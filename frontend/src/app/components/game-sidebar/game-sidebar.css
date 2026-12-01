@@ -9,6 +9,9 @@ p-sidebar-aside {
 
 p-sidebar-header {
   align-items: center;
+  position: relative;
+  z-index: 10;
+  background: white;
 }
 
 p-sidebar[data-state='expanded'] p-sidebar-header {
@@ -35,6 +38,7 @@ p-sidebar-content {
 
 p-sidebar[data-state='collapsed'] h1,
 p-sidebar[data-state='collapsed'] .sidebar-image,
+p-sidebar[data-state='collapsed'] app-detective-table,
 p-sidebar[data-state='collapsed'] .clue-table {
   display: none;
 }
@@ -64,6 +68,10 @@ p-sidebar[data-state='collapsed'] .clue-table {
   text-decoration: line-through;
 }
 
-
 .state-1 { background-color: #ffe6e6; color: #cc0000; } /* e.g., Eliminated (✗) */
 .state-2 { background-color: #e6ffe6; color: #008000; } /* e.g., Confirmed (✓) */
+
+.sidebar-header-spacer {
+  height: 25rem;
+  flex-shrink: 0;
+}
