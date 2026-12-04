@@ -21,10 +21,10 @@ export class DetectiveTable {
 
   private readonly cardAccessService = inject(CardAccessService);
 
-  protected readonly image = (character: Characters) => 
+  protected readonly image = (character: Characters) =>
     this.cardAccessService.getCharacterImage(character);
 
-  protected readonly name = (character: Characters) => 
+  protected readonly name = (character: Characters) =>
     this.cardAccessService.getCharacterName(character);
 
   toggleCell(rowIndex: number, colIndex: number): void {

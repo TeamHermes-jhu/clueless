@@ -139,7 +139,8 @@ export class GoBackendServiceAdapter extends AbstractServiceAdapter {
           }));
         },
         EventProducer.CLIENT,
-      ).on(
+      )
+      .on(
         MessageType.GetCharacterForPlayerRequest,
         (getCharacterForPlayerRequest) => {
           this.sendAsPlayer((playerId) => ({
