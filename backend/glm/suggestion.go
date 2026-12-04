@@ -112,7 +112,10 @@ func (g *GameLogicManager) checkIsPlayerAllowed(playerID string) error {
 // moveFromSuggestion pulls the suggested character into the suggested room and returns the id of
 // the player that was moved along with a message describing the move. Both are empty when no
 // player controls that character.
-func (g *GameLogicManager) moveFromSuggestion(character cardsv1.Characters, room cardsv1.Rooms) (string, string) {
+func (g *GameLogicManager) moveFromSuggestion(
+	character cardsv1.Characters,
+	room cardsv1.Rooms,
+) (playerID, message string) {
 	playerID, state := g.stateOfCharacter(character)
 	if state == nil {
 		return "", ""

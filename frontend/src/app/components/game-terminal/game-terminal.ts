@@ -6,11 +6,17 @@ import { filter } from 'rxjs';
 import { EventBus } from '../../common/events/event-bus/event-bus';
 import { EventProducer, MessageType } from '../../common/events/event-types/AppEvents';
 import type { Card } from '../../common/events/event-types/gen/cards/v1/cards_pb';
-import { Characters, Rooms, Weapons, Halls } from '../../common/events/event-types/gen/cards/v1/cards_pb';
-import { MoveSchema, 
-  ViewHandRequestSchema, 
+import {
+  Characters,
+  Rooms,
+  Weapons,
+  Halls,
+} from '../../common/events/event-types/gen/cards/v1/cards_pb';
+import {
+  MoveSchema,
+  ViewHandRequestSchema,
   ViewLocationsRequestSchema,
-  ViewCharactersRequestSchema, 
+  ViewCharactersRequestSchema,
 } from '../../common/events/event-types/gen/session/v1/session_pb';
 import { EndTurnSchema } from '../../common/events/event-types/gen/session/v1/turn_indication_pb';
 import {
@@ -32,21 +38,21 @@ export class GameTerminal {
   private readonly terminalService = inject(TerminalService);
   private readonly terminal = viewChild.required(Terminal);
   private readonly availableCommands = [
-    'help', 
-    'about', 
-    'clear', 
-    'move', 
-    'suggest', 
-    'accuse', 
+    'help',
+    'about',
+    'clear',
+    'move',
+    'suggest',
+    'accuse',
     'respond',
-    'endturn', 
-    'viewhand', 
-    'viewlocations', 
+    'endturn',
+    'viewhand',
+    'viewlocations',
     'viewcharacters',
-    'listrooms', 
-    'listsuspects', 
+    'listrooms',
+    'listsuspects',
     'listweapons',
-    'listhalls'
+    'listhalls',
   ];
   private readonly roomList = this.getEnumList(Rooms);
   private readonly suspectList = this.getEnumList(Characters);
@@ -90,7 +96,9 @@ export class GameTerminal {
           this.terminalService.sendResponse(`Welcome to Clue-less!`);
           break;
         case 'help':
-          this.terminalService.sendResponse(`Available commands: ${this.availableCommands.join(', ')}`);
+          this.terminalService.sendResponse(
+            `Available commands: ${this.availableCommands.join(', ')}`,
+          );
           break;
         case 'viewhand':
           this.sendViewHand();
@@ -142,7 +150,6 @@ export class GameTerminal {
   }
 
   private sendViewHand(): void {
-
     this.eventBus.publish({
       type: MessageType.ViewHandRequest,
       producer: EventProducer.CLIENT,
@@ -151,31 +158,28 @@ export class GameTerminal {
   }
 
   private sendViewLocations(): void {
-
     this.eventBus.publish({
       type: MessageType.ViewLocationsRequest,
       producer: EventProducer.CLIENT,
       payload: create(ViewLocationsRequestSchema, {}),
     });
-
   }
 
   private sendViewCharacters(): void {
-
     this.eventBus.publish({
       type: MessageType.ViewCharactersRequest,
       producer: EventProducer.CLIENT,
       payload: create(ViewCharactersRequestSchema, {}),
     });
-
   }
 
   private sendMove(command: string): void {
-
     const [_, isRoom, key] = command.split(' ');
 
     if (!isRoom || !key) {
-      this.terminalService.sendResponse('Invalid move command format. Expected "move <room|hall> <key>".');
+      this.terminalService.sendResponse(
+        'Invalid move command format. Expected "move <room|hall> <key>".',
+      );
       return;
     }
 
@@ -185,7 +189,9 @@ export class GameTerminal {
     if (roomLower === 'hall') {
       const hall = Halls[keyUpper as keyof typeof Halls];
       if (typeof hall !== 'number' || hall === Halls.UNSPECIFIED) {
-        this.terminalService.sendResponse(`Invalid hall ${keyUpper}. Use listhalls for valid halls`);
+        this.terminalService.sendResponse(
+          `Invalid hall ${keyUpper}. Use listhalls for valid halls`,
+        );
         return;
       }
 
@@ -201,7 +207,9 @@ export class GameTerminal {
     if (roomLower === 'room') {
       const room = Rooms[keyUpper as keyof typeof Rooms];
       if (typeof room !== 'number' || room === Rooms.UNSPECIFIED) {
-        this.terminalService.sendResponse(`Invalid room ${keyUpper}. Use listrooms for valid rooms`);
+        this.terminalService.sendResponse(
+          `Invalid room ${keyUpper}. Use listrooms for valid rooms`,
+        );
         return;
       }
 
@@ -214,13 +222,13 @@ export class GameTerminal {
       return;
     }
 
-    this.terminalService.sendResponse(`Invalid room type ${roomLower}. Must be either "hall" or "room".`);
+    this.terminalService.sendResponse(
+      `Invalid room type ${roomLower}. Must be either "hall" or "room".`,
+    );
     return;
-
   }
 
   private sendSuggest(command: string): void {
-
     if (!this.verifySuggestAccuseCommand(command)) {
       return;
     }
@@ -230,7 +238,6 @@ export class GameTerminal {
     const charVal = Characters[character.toUpperCase() as keyof typeof Characters];
     const roomVal = Rooms[room.toUpperCase() as keyof typeof Rooms];
     const weaponVal = Weapons[weapon.toUpperCase() as keyof typeof Weapons];
-
 
     this.eventBus.publish({
       type: MessageType.SuggestionRequest,
@@ -244,7 +251,6 @@ export class GameTerminal {
   }
 
   private sendAccuse(command: string): void {
-
     if (!this.verifySuggestAccuseCommand(command)) {
       return;
     }
@@ -268,7 +274,9 @@ export class GameTerminal {
     const [action, character, weapon, room] = command.split(' ');
 
     if (!character || !weapon || !room) {
-      this.terminalService.sendResponse(`Missing arguments. Expected format ${action} <character> <weapon> <room>. Use listsuspects, listweapons, and listrooms for valid values`);
+      this.terminalService.sendResponse(
+        `Missing arguments. Expected format ${action} <character> <weapon> <room>. Use listsuspects, listweapons, and listrooms for valid values`,
+      );
       return false;
     }
 
@@ -277,12 +285,16 @@ export class GameTerminal {
     const weaponVal = Weapons[weapon.toUpperCase() as keyof typeof Weapons];
 
     if (typeof charVal !== 'number' || charVal === Characters.UNSPECIFIED) {
-      this.terminalService.sendResponse(`Invalid character ${character}. Use listsuspects for valid characters`);
+      this.terminalService.sendResponse(
+        `Invalid character ${character}. Use listsuspects for valid characters`,
+      );
       return false;
     }
 
     if (typeof weaponVal !== 'number' || weaponVal === Weapons.UNSPECIFIED) {
-      this.terminalService.sendResponse(`Invalid weapon ${weapon}. Use listweapons for valid weapons`);
+      this.terminalService.sendResponse(
+        `Invalid weapon ${weapon}. Use listweapons for valid weapons`,
+      );
       return false;
     }
 
@@ -295,7 +307,6 @@ export class GameTerminal {
   }
 
   private sendDisprove(command: string): void {
-
     if (!this.pendingDisprove) {
       this.terminalService.sendResponse('There is nothing to disprove right now.');
       return;
@@ -309,7 +320,9 @@ export class GameTerminal {
     }
 
     const { suggestionId, validCards } = this.pendingDisprove;
-    const card = validCards.find((candidate) => this.cardName(candidate).toLowerCase() === cardArg.toLowerCase());
+    const card = validCards.find(
+      (candidate) => this.cardName(candidate).toLowerCase() === cardArg.toLowerCase(),
+    );
 
     if (!card) {
       this.terminalService.sendResponse(
@@ -337,7 +350,10 @@ export class GameTerminal {
 
   private publishSuggestionResponse(
     suggestionId: number,
-    card: { case: 'character'; value: Characters } | { case: 'weapon'; value: Weapons } | { case: 'room'; value: Rooms },
+    card:
+      | { case: 'character'; value: Characters }
+      | { case: 'weapon'; value: Weapons }
+      | { case: 'room'; value: Rooms },
   ): void {
     this.eventBus.publish({
       type: MessageType.SuggestionResponse,
@@ -364,7 +380,6 @@ export class GameTerminal {
   }
 
   private sendEndTurn(): void {
-
     this.eventBus.publish({
       type: MessageType.EndTurn,
       producer: EventProducer.CLIENT,
@@ -373,8 +388,8 @@ export class GameTerminal {
   }
 
   private getEnumList(enumObject: Record<number, string>): string[] {
-    return Object.keys(enumObject)
-    .filter((key) => key !== 'UNSPECIFIED' && Number.isNaN(Number(key)));
+    return Object.keys(enumObject).filter(
+      (key) => key !== 'UNSPECIFIED' && Number.isNaN(Number(key)),
+    );
   }
-
 }
