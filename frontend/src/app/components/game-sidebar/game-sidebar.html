@@ -15,9 +15,34 @@
           <svg data-p-icon="bars"></svg>
         </button>
       </p-sidebar-header>
-      <p-sidebar-content>
-        <h1>Gameboard</h1>
-        <img class="sidebar-image" src="/assets/gameboard.png" alt="Image of gameboard">
+      <p-sidebar-content style="overflow-y: auto;">
+        <div class="sidebar-header-spacer" aria-hidden="true"></div>
+
+        <h1>Detective Notes</h1>
+
+        <app-detective-table
+          title="Suspects"
+          [rows]="suspects"
+          [players]="players"
+          [characters]="characters"
+          [stateSymbols]="stateSymbols"
+        />
+
+        <app-detective-table
+          title="Weapons"
+          [rows]="weapons"
+          [players]="players"
+          [characters]="characters"
+          [stateSymbols]="stateSymbols"
+        />
+
+        <app-detective-table
+          title="Rooms"
+          [rows]="rooms"
+          [players]="players"
+          [characters]="characters"
+          [stateSymbols]="stateSymbols"
+        />
       </p-sidebar-content>
     </p-sidebar-panel>
   </p-sidebar-aside>

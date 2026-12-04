@@ -27,6 +27,9 @@ export enum MessageType {
   CharacterSelectChoices,
   DisproveRequest,
   StartGame,
+  GetSessionInfoRequest,
+  GetCharacterForPlayerRequest,
+  PlayerCharacter,
 }
 
 export enum EventProducer {

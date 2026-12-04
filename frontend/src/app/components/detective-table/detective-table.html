@@ -1,0 +1,33 @@
+<table class="clue-table">
+  <thead>
+    <tr>
+      <th>{{ title() }}</th>
+      @for (character of characters(); track $index) {
+        <th>
+            <img [src]="image(character)" [alt]="name(character)" />
+        </th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track row; let rowIndex = $index) {
+      <tr>
+        <th
+          class="row-header"
+          [ngClass]="grid()[rowIndex].includes(2) ? 'not-possible' : 'possible'"
+        >
+          {{ row }}
+        </th>
+
+        @for (cellState of grid()[rowIndex]; track $index; let colIndex = $index) {
+          <td
+            (click)="toggleCell(rowIndex, colIndex)"
+            [ngClass]="'state-' + cellState"
+          >
+            {{ stateSymbols()[cellState] }}
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
