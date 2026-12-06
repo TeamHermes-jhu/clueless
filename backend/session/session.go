@@ -366,7 +366,9 @@ func (s *Session) viewSessionInfo(playerID string) {
 
 func (s *Session) viewHand(playerID string) {
 	playerHand := s.logic.GetPlayerHand(playerID)
-	s.sendMessageTo(playerID, fmt.Sprintf(playerHandFmt, playerHand.GetCharacters(), playerHand.GetRooms(), playerHand.GetWeapons()))
+	s.sendTo(playerID, envelopev1.Envelope_builder{
+		PlayerHand: playerHand,
+	}.Build())
 }
 
 func (s *Session) viewLocations(playerID string) {

@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, signal, inject} from '@angular/core';
 import { ButtonDirective } from 'primeng/button';
 import { Drawer } from 'primeng/drawer';
 import { PlusIcon } from 'primeng/icons';
+import { PlayerHandStore } from '../../common/data-stores/PlayerHandStore';
+import { PlayerStore } from '../../common/data-stores/PlayerStore';
+import { Characters, Rooms, Weapons } from '../../common/events/event-types/gen/cards/v1/cards_pb';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -11,5 +14,32 @@ import { PlusIcon } from 'primeng/icons';
   templateUrl: './player-hand.html',
 })
 export class PlayerHand {
+  protected readonly characters = new Set<Characters>([
+    Characters.SCARLET,
+    Characters.MUSTARD,
+    Characters.WHITE,
+    Characters.GREEN,
+    Characters.PEACOCK,
+    Characters.PLUM,
+  ]);
+
+  private readonly playerStore = inject(PlayerStore);
+  private readonly playerHandStore = inject(PlayerHandStore);
+  protected availableCharacters = new Set<Characters>(this.characters);
+  protected readonly selectedCharacter = this.playerStore.character;
   protected readonly visible = signal(false);
+
+  protected readonly handCards = computed(() => [
+    ...this.playerHandStore.characters().map((character) => Characters[character]),
+    ...this.playerHandStore.weapons().map((weapon) => Weapons[weapon]),
+    ...this.playerHandStore.rooms().map((room) => Rooms[room]),
+  ]);
+
+  constructor() {
+    effect(() => {
+      if (this.visible()) {
+        this.playerHandStore.requestHand();
+      }
+    });
+  }
 }

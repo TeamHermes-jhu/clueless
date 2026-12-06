@@ -17,7 +17,23 @@
 .hand {
   color: black;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  gap: 0.75rem;
   height: 100%;
+  padding: 1rem;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid black;
+  border-radius: 0.5rem;
+  background: white;
+  font-weight: 600;
+  text-align: center;
 }
