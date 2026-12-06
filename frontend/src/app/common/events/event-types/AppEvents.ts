@@ -30,6 +30,7 @@ export enum MessageType {
   GetSessionInfoRequest,
   GetCharacterForPlayerRequest,
   PlayerCharacter,
+  TurnIndication,
 }
 
 export enum EventProducer {

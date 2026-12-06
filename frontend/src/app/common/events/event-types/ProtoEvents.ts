@@ -22,7 +22,7 @@ import type {
   GetCharacterForPlayerRequest,
   PlayerCharacter,
 } from './gen/session/v1/session_pb';
-import type { EndTurn } from './gen/session/v1/turn_indication_pb';
+import type { EndTurn, TurnIndication } from './gen/session/v1/turn_indication_pb';
 import type {
   AccusationRequest,
   AccusationResponse,
@@ -58,6 +58,7 @@ export interface ProtoPayloadMap {
   [MessageType.GetSessionInfoRequest]: GetSessionInfoRequest;
   [MessageType.GetCharacterForPlayerRequest]: GetCharacterForPlayerRequest;
   [MessageType.PlayerCharacter]: PlayerCharacter;
+  [MessageType.TurnIndication]: TurnIndication;
 }
 
 export type ProtoMessageType = keyof ProtoPayloadMap;
@@ -102,6 +103,7 @@ export const ENVELOPE_MESSAGE_TYPES = {
   getSessionInfoRequest: MessageType.GetSessionInfoRequest,
   getCharacterForPlayerRequest: MessageType.GetCharacterForPlayerRequest,
   playerCharacter: MessageType.PlayerCharacter,
+  turnIndication: MessageType.TurnIndication,
 } as const satisfies { [K in EnvelopeCase]: MessageTypeFor<EnvelopeValue<K>> };
 
 // Converts a received Envelope into its bus event, or null if it has no payload.

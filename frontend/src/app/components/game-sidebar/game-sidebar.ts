@@ -45,37 +45,27 @@ import { DetectiveTable } from '../detective-table/detective-table';
   styleUrl: './game-sidebar.css',
   templateUrl: './game-sidebar.html',
 })
-
 export class GameSidebar {
-
   private readonly eventBus = inject(EventBus);
 
-  private suspects: string[]
-  private weapons: string[]
-  private rooms: string[]
-  private players: string[]
-  private stateSymbols: Record<number, string>
-  private characters: Characters[]
+  private suspects: string[];
+  private weapons: string[];
+  private rooms: string[];
+  private players: string[];
+  private stateSymbols: Record<number, string>;
+  private characters: Characters[];
   private characterByPlayerId = new Map<string, Characters>();
 
   constructor() {
-
     this.suspects = [
       'Miss Scarlett',
       'Colonel Mustard',
       'Mrs. White',
       'Mr. Green',
       'Mrs. Peacock',
-      'Professor Plum'
-    ]
-    this.weapons = [
-      'Candlestick',
-      'Dagger',
-      'Lead Pipe',
-      'Revolver',
-      'Rope',
-      'Wrench'
-    ]
+      'Professor Plum',
+    ];
+    this.weapons = ['Candlestick', 'Dagger', 'Lead Pipe', 'Revolver', 'Rope', 'Wrench'];
     this.rooms = [
       'Kitchen',
       'Ballroom',
@@ -85,40 +75,35 @@ export class GameSidebar {
       'Library',
       'Lounge',
       'Hall',
-      'Study'
-    ]
+      'Study',
+    ];
 
     this.stateSymbols = {
       0: '',
       1: '✗',
-      2: '✓'
+      2: '✓',
     };
 
     this.players = [];
     this.characters = [];
 
     this.eventBus
-    .on(MessageType.Session)
-    .pipe(takeUntilDestroyed())
-    .subscribe((session: Session) => {
+      .on(MessageType.Session)
+      .pipe(takeUntilDestroyed())
+      .subscribe((session: Session) => {
         this.setPlayers(session);
-    });
+      });
     this.eventBus
       .on(MessageType.PlayerCharacter)
       .pipe(takeUntilDestroyed())
       .subscribe((playerCharacter: PlayerCharacter) => {
-        this.characterByPlayerId.set(
-          playerCharacter.playerIdRequested,
-          playerCharacter.character,
-        );
+        this.characterByPlayerId.set(playerCharacter.playerIdRequested, playerCharacter.character);
         this.characters = this.players
           .map((playerId) => this.characterByPlayerId.get(playerId))
           .filter((character): character is Characters => character !== undefined);
       });
 
-
     this.getPlayerIds();
-
   }
 
   private getPlayerIds(): void {
@@ -144,6 +129,4 @@ export class GameSidebar {
       });
     }
   }
-
 }
-
