@@ -1,7 +1,36 @@
 :host {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 4rem;
+  padding: 1rem;
   outline: 2px solid black;
   outline-offset: -2px;
+}
+
+.avatars {
+  display: flex;
+  gap: 4rem;
+  margin-right: 12rem;
+}
+
+.actions {
+  display: flex;
+  gap: 2rem;
+}
+
+.avatar {
+  width: min(6rem, 6.5vw, 12vh);
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.avatar.turn {
+  outline: 4px solid #22c55e;
+  outline-offset: 4px;
+}
+
+.avatar.unused {
+  opacity: 0.35;
 }

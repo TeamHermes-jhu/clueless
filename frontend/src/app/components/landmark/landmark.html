@@ -1,1 +1,20 @@
-<h1>Landmark</h1>
+<div class="avatars">
+  @for (avatar of avatars(); track avatar.character) {
+    <img
+      class="avatar"
+      [class.turn]="avatar.isTurn"
+      [class.unused]="!avatar.playing"
+      [attr.src]="avatar.src"
+      [alt]="avatar.isTurn ? avatar.label + ', current turn' : avatar.label"
+      [title]="avatar.label"
+    />
+  }
+</div>
+
+<div class="actions">
+  <button pButton severity="secondary" size="large" [disabled]="!isMyTurn()" (click)="endTurn()">
+    End Turn
+  </button>
+
+  <button pButton severity="danger" size="large" [disabled]="!isMyTurn()">Accuse</button>
+</div>
