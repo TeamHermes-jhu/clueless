@@ -1,13 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { create } from '@bufbuild/protobuf';
 import { ButtonDirective } from 'primeng/button';
+import { Dialog } from 'primeng/dialog';
+import { Select } from 'primeng/select';
 import { BoardStateStore } from '../../common/data-stores/BoardStateStore';
 import { CharacterSelectionStore } from '../../common/data-stores/CharacterSelectionStore';
 import { EventBus } from '../../common/events/event-bus/event-bus';
 import { EventProducer, MessageType } from '../../common/events/event-types/AppEvents';
-import { Characters } from '../../common/events/event-types/gen/cards/v1/cards_pb';
+import { Characters, Rooms, Weapons } from '../../common/events/event-types/gen/cards/v1/cards_pb';
 import { EndTurnSchema } from '../../common/events/event-types/gen/session/v1/turn_indication_pb';
+import { AccusationRequestSchema } from '../../common/events/event-types/gen/suggestion/v1/suggestion_pb';
 import { CardAccessService } from '../../services/CardAccessService';
 
 const CHARACTERS = [
@@ -19,9 +23,21 @@ const CHARACTERS = [
   Characters.PLUM,
 ];
 
+function toOptions(enumObject: object) {
+  return Object.entries(enumObject)
+    .filter(([, value]) => typeof value === 'number' && value !== 0)
+    .map(([key, value]) => ({
+      label: key
+        .split('_')
+        .map((word) => word[0] + word.slice(1).toLowerCase())
+        .join(' '),
+      value: value as number,
+    }));
+}
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonDirective],
+  imports: [ButtonDirective, Dialog, FormsModule, Select],
   selector: 'app-landmark',
   styleUrl: './landmark.css',
   templateUrl: './landmark.html',
@@ -34,6 +50,14 @@ export class Landmark {
   private readonly turnOrder = signal<readonly string[]>([]);
 
   protected readonly isMyTurn = this.boardState.isMyTurn;
+
+  protected readonly suspects = toOptions(Characters);
+  protected readonly weapons = toOptions(Weapons);
+  protected readonly rooms = toOptions(Rooms);
+  protected readonly accusing = signal(false);
+  protected readonly suspect = signal<Characters | null>(null);
+  protected readonly weapon = signal<Weapons | null>(null);
+  protected readonly room = signal<Rooms | null>(null);
 
   protected readonly avatars = computed(() => {
     const order = this.turnOrder();
@@ -59,6 +83,29 @@ export class Landmark {
       .on(MessageType.Session)
       .pipe(takeUntilDestroyed())
       .subscribe(({ players }) => this.turnOrder.set([...players]));
+  }
+
+  protected openAccusation(): void {
+    this.suspect.set(null);
+    this.weapon.set(null);
+    this.room.set(null);
+    this.accusing.set(true);
+  }
+
+  protected accuse(): void {
+    const character = this.suspect();
+    const weapon = this.weapon();
+    const room = this.room();
+    if (character === null || weapon === null || room === null) {
+      return;
+    }
+
+    this.eventBus.publish({
+      type: MessageType.AccusationRequest,
+      producer: EventProducer.CLIENT,
+      payload: create(AccusationRequestSchema, { suggestion: { character, weapon, room } }),
+    });
+    this.accusing.set(false);
   }
 
   protected endTurn(): void {

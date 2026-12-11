@@ -34,3 +34,9 @@
 .avatar.unused {
   opacity: 0.35;
 }
+
+.accusation {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

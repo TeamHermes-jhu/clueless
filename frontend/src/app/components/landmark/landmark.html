@@ -15,6 +15,59 @@
   <button pButton severity="secondary" size="large" [disabled]="!isMyTurn()" (click)="endTurn()">
     End Turn
   </button>
-
-  <button pButton severity="danger" size="large" [disabled]="!isMyTurn()">Accuse</button>
+  <button
+    pButton
+    severity="danger"
+    size="large"
+    [disabled]="!isMyTurn()"
+    (click)="openAccusation()"
+  >
+    Accuse
+  </button>
 </div>
+
+<p-dialog
+  header="Make an accusation"
+  [modal]="true"
+  [style]="{ width: '22rem' }"
+  [(visible)]="accusing"
+>
+  <div class="accusation">
+    <p>If you are wrong, you are eliminated.</p>
+    <p-select
+      [options]="suspects"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Suspect"
+      ariaLabel="Suspect"
+      appendTo="body"
+      [(ngModel)]="suspect"
+    />
+    <p-select
+      [options]="weapons"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Weapon"
+      ariaLabel="Weapon"
+      appendTo="body"
+      [(ngModel)]="weapon"
+    />
+    <p-select
+      [options]="rooms"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Room"
+      ariaLabel="Room"
+      appendTo="body"
+      [(ngModel)]="room"
+    />
+    <button
+      pButton
+      severity="danger"
+      [disabled]="!isMyTurn() || suspect() === null || weapon() === null || room() === null"
+      (click)="accuse()"
+    >
+      Accuse
+    </button>
+  </div>
+</p-dialog>
