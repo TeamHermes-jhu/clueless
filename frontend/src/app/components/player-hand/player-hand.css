@@ -26,18 +26,46 @@
   padding: 1rem;
 }
 
+/* Full-width line above the cards inside the wrapping .hand row. */
+.disprove-prompt {
+  flex: 0 0 100%;
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+}
+
 .card {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   width: 8rem;
+  padding: 0;
   overflow: hidden;
   border: 2px solid black;
   border-radius: 0.5rem;
   background: white;
+  color: inherit;
+  font: inherit;
   font-weight: 600;
   text-align: center;
+}
+
+/* Only a card that can disprove the pending suggestion is clickable. */
+.card:disabled {
+  cursor: default;
+}
+
+.card.selectable {
+  cursor: pointer;
+  border-color: var(--p-green-500, #22c55e);
+  box-shadow: 0 0 0 3px var(--p-green-500, #22c55e);
+}
+
+.card.selectable:hover,
+.card.selectable:focus-visible {
+  transform: translateY(-0.25rem);
+  outline: none;
 }
 
 .card-image {

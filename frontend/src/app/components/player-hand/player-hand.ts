@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, signal, inject } 
 import { ButtonDirective } from 'primeng/button';
 import { Drawer } from 'primeng/drawer';
 import { PlusIcon } from 'primeng/icons';
+import { DisproveStore } from '../../common/data-stores/DisproveStore';
 import { PlayerHandStore } from '../../common/data-stores/PlayerHandStore';
 import { PlayerStore } from '../../common/data-stores/PlayerStore';
 import { Characters } from '../../common/events/event-types/gen/cards/v1/cards_pb';
@@ -29,9 +30,11 @@ export class PlayerHand {
 
   private readonly playerStore = inject(PlayerStore);
   private readonly playerHandStore = inject(PlayerHandStore);
+  private readonly disproveStore = inject(DisproveStore);
   protected availableCharacters = new Set<Characters>(this.characters);
   protected readonly selectedCharacter = this.playerStore.character;
   protected readonly visible = signal(false);
+  protected readonly isDisproving = this.disproveStore.isPending;
 
   protected readonly handCards = computed(() => {
     const cards: CardValue[] = [
@@ -41,8 +44,10 @@ export class PlayerHand {
     ];
 
     return cards.map((card) => ({
+      card,
       name: this.cardAccessService.getCardName(card),
       image: this.cardAccessService.getCardImage(card),
+      canDisprove: this.disproveStore.canDisproveWith(card),
     }));
   });
 
@@ -52,5 +57,18 @@ export class PlayerHand {
         this.playerHandStore.requestHand();
       }
     });
+
+    // opens the hand automatically.
+    effect(() => {
+      if (this.disproveStore.isPending()) {
+        this.visible.set(true);
+      }
+    });
+  }
+
+  protected selectCard(card: CardValue): void {
+    if (this.disproveStore.disproveWith(card)) {
+      this.visible.set(false);
+    }
   }
 }
