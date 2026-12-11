@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Characters } from '../common/events/event-types/gen/cards/v1/cards_pb';
+import { Characters, Weapons } from '../common/events/event-types/gen/cards/v1/cards_pb';
 
 const CHARACTER_IMAGES: Partial<Record<Characters, string>> = {
   [Characters.SCARLET]: '/assets/characters/scarlet.jpg',
@@ -10,6 +10,15 @@ const CHARACTER_IMAGES: Partial<Record<Characters, string>> = {
   [Characters.PLUM]: '/assets/characters/plum.jpg',
 };
 
+const WEAPON_IMAGES: Partial<Record<Weapons, string>> = {
+  [Weapons.CANDLESTICK]: '/assets/weapons/candlestick.jpg',
+  [Weapons.DAGGER]: '/assets/weapons/dagger.jpg',
+  [Weapons.LEAD_PIPE]: '/assets/weapons/pipe.jpg',
+  [Weapons.REVOLVER]: '/assets/weapons/revolver.jpg',
+  [Weapons.ROPE]: '/assets/weapons/rope.jpg',
+  [Weapons.WRENCH]: '/assets/weapons/wrench.jpg',
+};
+
 @Injectable({ providedIn: 'root' })
 export class CardAccessService {
   getCharacterImage(character: Characters): string | undefined {
@@ -18,5 +27,13 @@ export class CardAccessService {
 
   getCharacterName(character: Characters): string {
     return Characters[character];
+  }
+
+  getWeaponImage(weapon : Weapons): string | undefined {
+    return WEAPON_IMAGES[weapon];
+  }
+
+  getWeaponName(weapon : Weapons): string {
+    return Weapons[weapon];
   }
 }

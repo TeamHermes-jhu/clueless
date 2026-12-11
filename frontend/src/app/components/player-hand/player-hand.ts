@@ -14,6 +14,12 @@ import { Characters, Rooms, Weapons } from '../../common/events/event-types/gen/
   templateUrl: './player-hand.html',
 })
 export class PlayerHand {
+  private readonly cardAccessService = inject(CardAccessService);
+
+  protected readonly card = computed(() =>
+    this.cardAccessService.getWeaponImage(this.character()),
+  );
+
   protected readonly characters = new Set<Characters>([
     Characters.SCARLET,
     Characters.MUSTARD,
