@@ -1,20 +1,40 @@
-<button
-  class="open-hand"
-  pButton
-  [rounded]="true"
-  [iconOnly]="true"
-  aria-label="Open player hand"
-  (click)="visible.set(true)"
+<button class="open-hand"
+        pButton
+        [rounded]="true"
+        [iconOnly]="true"
+        aria-label="Open player hand"
+        (click)="visible.set(true)"
 >
-  <svg data-p-icon="plus"></svg>
+	<svg data-p-icon="plus"></svg>
 </button>
 
-<p-drawer
-  position="bottom"
-  [style]="{ outline: '2px solid black', 'outline-offset': '-2px' }"
-  [(visible)]="visible"
+<p-drawer position="bottom"
+          [style]="{ outline: '2px solid black', 'outline-offset': '-2px', height: '20rem' }"
+          [(visible)]="visible"
 >
-  <div class="hand">
-    <h1>Player-Hand</h1>
-  </div>
+	<div class="hand">
+		@if (isDisproving()) {
+			<p class="disprove-prompt">Pick a highlighted card to disprove the suggestion.</p>
+		}
+
+		@for (card of handCards(); track card.name) {
+			<button type="button"
+			        class="card"
+			        [class.selectable]="card.canDisprove"
+			        [disabled]="!card.canDisprove"
+			        [attr.aria-label]="card.canDisprove ? 'Disprove with ' + card.name : card.name"
+			        (click)="selectCard(card.card)"
+			>
+				@if (card.image) {
+					<img class="card-image"
+					     [src]="card.image"
+					     [alt]="card.name"
+					>
+				}
+				<span class="card-name">{{ card.name }}</span>
+			</button>
+		} @empty {
+			<p>No cards in hand.</p>
+		}
+	</div>
 </p-drawer>
