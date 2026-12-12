@@ -31,6 +31,8 @@ export enum MessageType {
   GetCharacterForPlayerRequest,
   PlayerCharacter,
   TurnIndication,
+  EliminatedMessage,
+  GameOver,
 }
 
 export enum EventProducer {

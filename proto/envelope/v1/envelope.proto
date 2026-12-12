@@ -30,5 +30,7 @@ message Envelope {
     session.v1.GetSessionInfoRequest get_session_info_request = 18;
     session.v1.GetCharacterForPlayerRequest get_character_for_player_request = 19;
     session.v1.PlayerCharacter player_character = 20;
+    session.v1.EliminatedMessage eliminated_message = 21;
+    session.v1.GameOver game_over = 22;
   }
 }
