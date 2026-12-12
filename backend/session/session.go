@@ -579,15 +579,15 @@ func (s *Session) accuse(accusation *suggestionv1.AccusationRequest) {
 	}
 
 	if result.IsCorrect {
-
 		for _, id := range s.joinOrder {
 			s.sendTo(id, envelopev1.Envelope_builder{
 				GameOver: sessionv1.GameOver_builder{
-					PlayerId: new(playerID),
+					PlayerId:                 new(playerID),
 					IsMessageToWinningPlayer: new(id == playerID),
 				}.Build(),
 			}.Build())
 		}
+
 		s.broadcastMessage(fmt.Sprintf(
 			"Player %s Wins! %s",
 			playerID,
@@ -602,9 +602,9 @@ func (s *Session) accuse(accusation *suggestionv1.AccusationRequest) {
 	for _, id := range s.joinOrder {
 		s.sendTo(id, envelopev1.Envelope_builder{
 			EliminatedMessage: sessionv1.EliminatedMessage_builder{
-				PlayerId: new(playerID),
+				PlayerId:                    new(playerID),
 				IsMessageToEliminatedPlayer: new(id == playerID),
-				RemainingPlayers: new(int32(s.logic.PlayersRemaining())),
+				RemainingPlayers:            new(int32(s.logic.PlayersRemaining())),
 			}.Build(),
 		}.Build())
 	}
