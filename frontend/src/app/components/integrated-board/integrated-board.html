@@ -7,3 +7,10 @@
 </div>
 <app-game-sidebar />
 <app-player-hand />
+@if (popupMessage(); as message) {
+  <app-popup-message
+    [message]="message"
+    [exitGame]="returnToLandingOnClose()"
+    (closed)="closePopup()"
+  />
+}
