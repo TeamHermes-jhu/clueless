@@ -1,6 +1,11 @@
-<div class="main">
-  <app-landmark />
-  <app-board />
-</div>
-<app-game-sidebar />
-<app-player-hand />
+@if (gameOverMessage(); as message) {
+  <app-game-over [message]="message" />
+} @else {
+  <div class="main">
+    <app-landmark />
+    <app-board />
+  </div>
+
+  <app-game-sidebar />
+  <app-player-hand />
+}

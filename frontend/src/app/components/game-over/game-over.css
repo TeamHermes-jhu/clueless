@@ -1,0 +1,83 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+}
+
+.game-over {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+
+  background:
+    radial-gradient(circle at center, #34302a, #111111);
+
+  color: white;
+  text-align: center;
+}
+
+.game-over-card {
+  width: min(100%, 600px);
+  padding: 50px 30px;
+  border: 1px solid #a88b55;
+  border-radius: 16px;
+  background: rgba(20, 20, 20, 0.9);
+  box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+}
+
+.subtitle {
+  color: #c9a66b;
+  letter-spacing: 6px;
+  font-size: 14px;
+}
+
+h1 {
+  font-size: clamp(40px, 8vw, 64px);
+  color: #d4b477;
+  letter-spacing: 4px;
+  margin: 25px 0;
+}
+
+.divider {
+  width: 80px;
+  height: 3px;
+  background: #c9a66b;
+  margin: 25px auto;
+}
+
+h2 {
+  font-size: 25px;
+}
+
+.result-message {
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.main-menu-button {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 12px 25px;
+
+  background-color: #c9a66b;
+  color: #171717;
+
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 8px;
+
+  transition: background-color 0.2s ease;
+}
+
+.main-menu-button:hover {
+  background-color: #e0c28b;
+}
+
+.footer {
+  margin-top: 40px;
+  color: #c9a66b;
+}
