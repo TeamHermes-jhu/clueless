@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { EventBus } from '../../common/events/event-bus/event-bus';
 import { MessageType } from '../../common/events/event-types/AppEvents';
 import type { EliminatedMessage } from '../../common/events/event-types/gen/session/v1/session_pb';
@@ -19,7 +20,9 @@ import { PopupMessage } from '../popup-message/popup-message';
 })
 export class IntegratedBoard {
   private readonly eventBus = inject(EventBus);
+  private readonly router = inject(Router);
   protected readonly popupMessage = signal<string | null>(null);
+  private readonly returnToLandingOnClose = signal(false);
 
   constructor() {
     this.eventBus
@@ -32,6 +35,7 @@ export class IntegratedBoard {
           : `Player ${eliminatedMessage.playerId} has made an incorrect accusation and has been eliminated from the game. 
           There are ${eliminatedMessage.remainingPlayers} players remaining.`;
 
+        this.returnToLandingOnClose.set(false);
         this.popupMessage.set(message);
       });
 
@@ -42,11 +46,17 @@ export class IntegratedBoard {
         const message = gameOver.isMessageToWinningPlayer
           ? `Congratulations! You have won the game! Please join a new session to play again.`
           : `Player ${gameOver.playerId} has won the game! Please join a new session to play again.`;
+        this.returnToLandingOnClose.set(true);
         this.popupMessage.set(message);
       });
   }
 
   protected closePopup(): void {
+    if (this.returnToLandingOnClose()) {
+      void this.router.navigateByUrl('/');
+      return;
+    }
+
     this.popupMessage.set(null);
   }
 }
