@@ -29,14 +29,25 @@ export class IntegratedBoard {
       .on(MessageType.EliminatedMessage)
       .pipe(takeUntilDestroyed())
       .subscribe((eliminatedMessage: EliminatedMessage) => {
-        const message = eliminatedMessage.isMessageToEliminatedPlayer
-          ? `You have been eliminated from the game. There are ${eliminatedMessage.remainingPlayers} players remaining.
-          Please remain in the session to watch the rest of the game and disprove suggestions as needed!`
-          : `Player ${eliminatedMessage.playerId} has made an incorrect accusation and has been eliminated from the game. 
-          There are ${eliminatedMessage.remainingPlayers} players remaining.`;
+        const playerMessage = eliminatedMessage.isMessageToEliminatedPlayer
+          ? `You have made an incorrect accusation and have been eliminated from the game. `
+          : `Player ${eliminatedMessage.playerId} has made an incorrect accusation and has been eliminated from the game. `;
 
-        this.returnToLandingOnClose.set(false);
+        const stayMessage = (eliminatedMessage.isMessageToEliminatedPlayer && eliminatedMessage.remainingPlayers > 0) ?
+          `Please remain in the session to watch the rest of the game and disprove suggestions as needed. ` : '';
+
+        const playersRemainingMessage = eliminatedMessage.remainingPlayers === 1
+          ? `There is ${eliminatedMessage.remainingPlayers} player remaining. `
+          : `There are ${eliminatedMessage.remainingPlayers} players remaining. `;
+
+        const joinNewSessionMessage = eliminatedMessage.remainingPlayers < 1
+          ? `Please join a new session to play again.`
+          : '';
+
+        const message = playerMessage + stayMessage + playersRemainingMessage + ' ' + joinNewSessionMessage;
+
         this.popupMessage.set(message);
+        this.returnToLandingOnClose.set(eliminatedMessage.remainingPlayers < 1);
       });
 
     this.eventBus
