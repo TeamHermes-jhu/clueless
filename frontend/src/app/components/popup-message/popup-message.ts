@@ -11,6 +11,7 @@ import { ChangeDetectionStrategy, Component, effect, input, output, viewChild } 
 })
 export class PopupMessage {
     readonly message = input.required<string>();
+    readonly exitGame = input(false);
     readonly closed = output<void>();
     readonly dialogRef = viewChild.required<ElementRef<HTMLDialogElement>>('dialogRef');
 
