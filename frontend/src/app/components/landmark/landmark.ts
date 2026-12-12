@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { create } from '@bufbuild/protobuf';
 import { ButtonDirective } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { Select } from 'primeng/select';
+import { timer } from 'rxjs';
 import { BoardStateStore } from '../../common/data-stores/BoardStateStore';
 import { CharacterSelectionStore } from '../../common/data-stores/CharacterSelectionStore';
 import { EventBus } from '../../common/events/event-bus/event-bus';
@@ -50,6 +51,14 @@ export class Landmark {
   private readonly turnOrder = signal<readonly string[]>([]);
 
   protected readonly isMyTurn = this.boardState.isMyTurn;
+
+  private readonly tick = toSignal(timer(0, 250));
+
+  protected readonly secondsLeft = computed(() => {
+    this.tick();
+    const endsAt = this.boardState.turnEndsAt();
+    return endsAt === null ? null : Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+  });
 
   protected readonly suspects = toOptions(Characters);
   protected readonly weapons = toOptions(Weapons);

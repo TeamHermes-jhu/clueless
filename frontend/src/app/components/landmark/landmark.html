@@ -11,6 +11,11 @@
   }
 </div>
 
+<div class="timer">
+  <span>Turn Timer:</span>
+  <strong>{{ secondsLeft() === null ? '–' : secondsLeft() + 's' }}</strong>
+</div>
+
 <div class="actions">
   <button pButton severity="secondary" size="large" [disabled]="!isMyTurn()" (click)="endTurn()">
     End Turn

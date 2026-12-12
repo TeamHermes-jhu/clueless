@@ -31,6 +31,8 @@ const (
 
 	suggestPendingFmt = "waiting for %s to disprove your suggestion"
 	suggestNoneFmt    = "no one could disprove your suggestion"
+
+	turnSeconds = 30
 )
 
 type inboundMessage struct {
@@ -70,20 +72,25 @@ type Session struct {
 	joinOrder  []string
 	started    bool
 	logic      *glm.GameLogicManager
+
+	turnDuration time.Duration
+	turnTimer    *time.Timer
+	turnTimeout  <-chan time.Time
 }
 
 // New creates a new session.
 func New(l *slog.Logger) *Session {
 	s := &Session{
-		id:         uuid.New(),
-		players:    make(map[string]*Client),
-		join:       make(chan joinRequest),
-		query:      make(chan playerQuery),
-		register:   make(chan registerRequest),
-		unregister: make(chan string),
-		inbound:    make(chan inboundMessage),
-		stop:       make(chan struct{}),
-		logic:      glm.New(),
+		id:           uuid.New(),
+		players:      make(map[string]*Client),
+		join:         make(chan joinRequest),
+		query:        make(chan playerQuery),
+		register:     make(chan registerRequest),
+		unregister:   make(chan string),
+		inbound:      make(chan inboundMessage),
+		stop:         make(chan struct{}),
+		logic:        glm.New(),
+		turnDuration: turnSeconds * time.Second,
 	}
 
 	s.logger = l.With("session_id", s.id)
@@ -173,6 +180,8 @@ func (s *Session) run() {
 			}
 		case <-s.stop:
 			return
+		case <-s.turnTimeout:
+			s.turnTimedOut()
 		}
 	}
 }
@@ -488,11 +497,13 @@ func (s *Session) broadcastMove(move *sessionv1.Move) {
 }
 
 func (s *Session) broadcastTurnIndication() {
+	s.resetTurnTimer()
 	s.broadcast(envelopev1.Envelope_builder{
 		TurnIndication: sessionv1.TurnIndication_builder{
 			CurrentPlayer: sessionv1.Player_builder{
 				PlayerName: new(s.logic.GetCurrentPlayer()),
 			}.Build(),
+			TurnSeconds: new(int32(s.turnDuration / time.Second)),
 		}.Build(),
 	}.Build())
 }
@@ -651,4 +662,23 @@ func (s *Session) broadcast(env *envelopev1.Envelope) {
 	for id := range s.players {
 		s.sendTo(id, env)
 	}
+}
+
+func (s *Session) resetTurnTimer() {
+	s.stopTurnTimer()
+	s.turnTimer = time.NewTimer(s.turnDuration)
+	s.turnTimeout = s.turnTimer.C
+}
+
+func (s *Session) stopTurnTimer() {
+	if s.turnTimer != nil {
+		s.turnTimer.Stop()
+	}
+
+	s.turnTimeout = nil
+}
+
+func (s *Session) turnTimedOut() {
+	s.broadcastMessage(fmt.Sprintf("player %s ran out of time", s.logic.GetCurrentPlayer()))
+	s.endTurn()
 }

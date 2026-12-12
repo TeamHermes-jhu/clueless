@@ -36,6 +36,9 @@ message TurnIndication {
 
   // sequential turn counter.
   int32 turn_number = 4;
+
+  // length of the turn in seconds, counted from when this message is sent.
+  int32 turn_seconds = 5;
 }
 
 message EndTurn {
