@@ -19,9 +19,9 @@ import (
 
 const (
 	maxPlayers            = 6
-	minimumPlayersToStart = 2
+	minimumPlayersToStart = 3
 
-	startGameDelay = time.Second * 10
+	startGameDelay = time.Second * 120
 
 	gameFullAndAllSelectedMessage = "Game is full and all characters are selected. Starting game."
 	gameTimerFmt                  = "%d/6 players. Game starts in %ds"
@@ -32,7 +32,7 @@ const (
 	suggestPendingFmt = "waiting for %s to disprove your suggestion"
 	suggestNoneFmt    = "no one could disprove your suggestion"
 
-	turnSeconds = 30
+	turnSeconds = 120
 )
 
 type inboundMessage struct {
@@ -73,9 +73,12 @@ type Session struct {
 	started    bool
 	logic      *glm.GameLogicManager
 
-	turnDuration time.Duration
-	turnTimer    *time.Timer
-	turnTimeout  <-chan time.Time
+	suggestParentTurnTimeLeft  time.Duration
+	turnTimerPausedForDisprove bool
+	turnDuration               time.Duration
+	turnTimer                  *time.Timer
+	turnDeadline               time.Time
+	turnTimeout                <-chan time.Time
 }
 
 // New creates a new session.
@@ -499,13 +502,12 @@ func (s *Session) broadcastMove(move *sessionv1.Move) {
 }
 
 func (s *Session) broadcastTurnIndication() {
-	s.resetTurnTimer()
+	s.resetTurnTimer(s.turnDuration)
 	s.broadcast(envelopev1.Envelope_builder{
 		TurnIndication: sessionv1.TurnIndication_builder{
 			CurrentPlayer: sessionv1.Player_builder{
 				PlayerName: new(s.logic.GetCurrentPlayer()),
 			}.Build(),
-			TurnSeconds: new(int32(s.turnDuration / time.Second)),
 		}.Build(),
 	}.Build())
 }
@@ -666,10 +668,19 @@ func (s *Session) broadcast(env *envelopev1.Envelope) {
 	}
 }
 
-func (s *Session) resetTurnTimer() {
+func (s *Session) resetTurnTimer(duration time.Duration) {
 	s.stopTurnTimer()
-	s.turnTimer = time.NewTimer(s.turnDuration)
+	s.turnTimer = time.NewTimer(duration)
+	s.turnDeadline = time.Now().Add(duration)
 	s.turnTimeout = s.turnTimer.C
+
+	for _, id := range s.joinOrder {
+		s.sendTo(id, envelopev1.Envelope_builder{
+			TimeLeftUpdate: sessionv1.TimeLeftUpdate_builder{
+				SecondsLeft: new(int32(duration.Seconds())),
+			}.Build(),
+		}.Build())
+	}
 }
 
 func (s *Session) stopTurnTimer() {
@@ -677,6 +688,7 @@ func (s *Session) stopTurnTimer() {
 		s.turnTimer.Stop()
 	}
 
+	s.turnDeadline = time.Time{}
 	s.turnTimeout = nil
 }
 
