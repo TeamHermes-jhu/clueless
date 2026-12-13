@@ -31,6 +31,7 @@ export enum MessageType {
   GetCharacterForPlayerRequest,
   PlayerCharacter,
   TurnIndication,
+  TimeLeftUpdate,
 }
 
 export enum EventProducer {

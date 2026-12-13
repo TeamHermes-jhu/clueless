@@ -26,6 +26,8 @@ var (
 	// ErrCardNotAllowed is returned when the card is not in the player's hand or is not
 	// part of the suggestion.
 	ErrCardNotAllowed = errors.New("that card does not disprove the suggestion")
+	// ErrNoDisproveOptions is returned when a pending disprove has no valid cards to show.
+	ErrNoDisproveOptions = errors.New("there are no cards available to disprove the suggestion")
 )
 
 // disproveState is a suggestion that is waiting for one player to show a card.
@@ -75,6 +77,40 @@ func (g *GameLogicManager) GetDisproveOptions() []*cardsv1.Card {
 	}
 
 	return g.pendingDisprove.validCards
+}
+
+// RandomDisproveResponse builds a response showing a random card from the pending options.
+func (g *GameLogicManager) RandomDisproveResponse() (*suggestionv1.SuggestionResponse, error) {
+	pending := g.pendingDisprove
+	if pending == nil {
+		return nil, ErrNoPendingDisprove
+	}
+
+	if len(pending.validCards) == 0 {
+		return nil, ErrNoDisproveOptions
+	}
+
+	card := pending.validCards[g.rng.IntN(len(pending.validCards))]
+	response := suggestionv1.SuggestionResponse_builder{
+		SuggestionId: new(pending.suggestion.GetSuggestionId()),
+		HasCard:      new(true),
+	}
+
+	switch card.WhichCard() {
+	case cardsv1.Card_Character_case:
+		character := card.GetCharacter()
+		response.Character = &character
+	case cardsv1.Card_Weapon_case:
+		weapon := card.GetWeapon()
+		response.Weapon = &weapon
+	case cardsv1.Card_Room_case:
+		room := card.GetRoom()
+		response.Room = &room
+	default:
+		return nil, ErrNoDisproveOptions
+	}
+
+	return response.Build(), nil
 }
 
 // CancelDisprove drops a pending disprove request, for when the asked player cannot answer
