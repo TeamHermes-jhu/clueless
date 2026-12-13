@@ -32,7 +32,7 @@ const (
 	suggestPendingFmt = "waiting for %s to disprove your suggestion"
 	suggestNoneFmt    = "no one could disprove your suggestion"
 
-	turnSeconds = 120
+	turnSeconds = 60
 )
 
 type inboundMessage struct {
