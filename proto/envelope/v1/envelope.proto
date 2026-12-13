@@ -31,5 +31,7 @@ message Envelope {
     session.v1.GetCharacterForPlayerRequest get_character_for_player_request = 19;
     session.v1.PlayerCharacter player_character = 20;
     suggestion.v1.AccusationResponse accusation_response = 21;
+    session.v1.EliminatedMessage eliminated_message = 21;
+    session.v1.GameOver game_over = 22;
   }
 }
