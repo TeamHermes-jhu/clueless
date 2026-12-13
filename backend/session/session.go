@@ -601,7 +601,6 @@ func (s *Session) accuse(accusation *suggestionv1.AccusationRequest) {
 	}
 
 	if s.logic.PlayersRemaining() > 0 {
-
 		for _, id := range s.joinOrder {
 			s.sendTo(id, envelopev1.Envelope_builder{
 				EliminatedMessage: sessionv1.EliminatedMessage_builder{
