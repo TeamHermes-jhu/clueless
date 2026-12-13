@@ -134,17 +134,6 @@ func (s *Session) resumeParentTurnTimer() {
 	s.resetTurnTimer(duration)
 }
 
-func (s *Session) resumeParentTurnTimer() {
-	if !s.turnTimerPausedForDisprove {
-		return
-	}
-
-	duration := s.suggestParentTurnTimeLeft
-	s.suggestParentTurnTimeLeft = 0
-	s.turnTimerPausedForDisprove = false
-	s.resetTurnTimer(duration)
-}
-
 // rejectWhileDisproving refuses a turn action while a player still has to show a card.
 // It reports whether it refused.
 func (s *Session) rejectWhileDisproving(playerID string) bool {

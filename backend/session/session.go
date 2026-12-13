@@ -19,9 +19,9 @@ import (
 
 const (
 	maxPlayers            = 6
-	minimumPlayersToStart = 3
+	minimumPlayersToStart = 2
 
-	startGameDelay = time.Second * 120
+	startGameDelay = time.Second * 10
 
 	gameFullAndAllSelectedMessage = "Game is full and all characters are selected. Starting game."
 	gameTimerFmt                  = "%d/6 players. Game starts in %ds"
@@ -32,7 +32,7 @@ const (
 	suggestPendingFmt = "waiting for %s to disprove your suggestion"
 	suggestNoneFmt    = "no one could disprove your suggestion"
 
-	turnSeconds = 60
+	turnSeconds = 30
 )
 
 type inboundMessage struct {
