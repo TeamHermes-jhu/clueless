@@ -16,6 +16,16 @@
   text-align: center;
 }
 
+.heading.eliminated {
+  color: var(--p-red-600, #dc2626);
+  font-weight: 600;
+}
+
+.heading.correct {
+  color: var(--p-green-600, #16a34a);
+  font-weight: 600;
+}
+
 .cards {
   display: flex;
   gap: 0.75rem;

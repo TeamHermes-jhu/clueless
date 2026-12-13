@@ -27,6 +27,10 @@ app-suggestion-display {
   top: 1rem;
   left: 50%;
   z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
   transform: translateX(-50%);
 }
 

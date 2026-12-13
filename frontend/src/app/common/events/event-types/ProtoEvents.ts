@@ -98,6 +98,7 @@ export const ENVELOPE_MESSAGE_TYPES = {
   selectCharacter: MessageType.CharacterSelectRequest,
   characterSelection: MessageType.CharacterSelectChoices,
   suggestionResponse: MessageType.SuggestionResponse,
+  accusationResponse: MessageType.AccusationResponse,
   disproveRequest: MessageType.DisproveRequest,
   startGame: MessageType.StartGame,
   getSessionInfoRequest: MessageType.GetSessionInfoRequest,

@@ -594,6 +594,15 @@ func (s *Session) accuse(accusation *suggestionv1.AccusationRequest) {
 		s.broadcastMessage(result.Announcement)
 	}
 
+	// Everyone may see what was accused and how it turned out.
+	s.broadcast(envelopev1.Envelope_builder{Accuse: accusation}.Build())
+	s.broadcast(envelopev1.Envelope_builder{
+		AccusationResponse: suggestionv1.AccusationResponse_builder{
+			AccusationId: new(accusation.GetAccusationId()),
+			IsCorrect:    new(result.IsCorrect),
+		}.Build(),
+	}.Build())
+
 	if result.IsCorrect {
 		s.broadcastMessage(fmt.Sprintf(
 			"Player %s Wins! %s",

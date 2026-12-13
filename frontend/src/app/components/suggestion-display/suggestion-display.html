@@ -32,3 +32,32 @@
     }
   </div>
 }
+
+@if (accusationCards().length > 0) {
+  <div class="suggestion" role="status">
+    <p class="heading">
+      <strong>{{ accuser() }}</strong> has accused {{ accusationSummary() }}
+    </p>
+
+    @if (isCorrect() === false) {
+      <p class="heading eliminated">
+        <strong>{{ accuser() }}</strong> is incorrect and has been eliminated
+      </p>
+    } @else if (isCorrect() === true) {
+      <p class="heading correct"><strong>{{ accuser() }}</strong> is correct and wins the game</p>
+    }
+
+    <div class="cards">
+      @for (card of accusationCards(); track card.name) {
+        <div class="card">
+          @if (card.image) {
+            <img class="card-image" [src]="card.image" [alt]="card.name" />
+          }
+          <span class="card-name">{{ card.name }}</span>
+        </div>
+      }
+    </div>
+
+    <button pButton severity="secondary" size="small" (click)="dismissAccusation()">Dismiss</button>
+  </div>
+}
