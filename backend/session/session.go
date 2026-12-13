@@ -19,9 +19,9 @@ import (
 
 const (
 	maxPlayers            = 6
-	minimumPlayersToStart = 3
+	minimumPlayersToStart = 2
 
-	startGameDelay = time.Second * 120
+	startGameDelay = time.Second * 5
 
 	gameFullAndAllSelectedMessage = "Game is full and all characters are selected. Starting game."
 	gameTimerFmt                  = "%d/6 players. Game starts in %ds"
@@ -584,6 +584,7 @@ func (s *Session) accuse(accusation *suggestionv1.AccusationRequest) {
 				GameOver: sessionv1.GameOver_builder{
 					PlayerId:                 new(playerID),
 					IsMessageToWinningPlayer: new(id == playerID),
+					AllPlayersEliminated:     new(false),
 				}.Build(),
 			}.Build())
 		}
@@ -599,23 +600,36 @@ func (s *Session) accuse(accusation *suggestionv1.AccusationRequest) {
 		return
 	}
 
-	for _, id := range s.joinOrder {
-		s.sendTo(id, envelopev1.Envelope_builder{
-			EliminatedMessage: sessionv1.EliminatedMessage_builder{
-				PlayerId:                    new(playerID),
-				IsMessageToEliminatedPlayer: new(id == playerID),
-				RemainingPlayers:            new(int32(s.logic.PlayersRemaining())),
-			}.Build(),
-		}.Build())
-	}
+	if s.logic.PlayersRemaining() > 0 {
 
-	s.broadcastMessage(fmt.Sprintf(
-		"Player %s has made an incorrect accusation and has been eliminated.",
-		playerID,
-	))
+		for _, id := range s.joinOrder {
+			s.sendTo(id, envelopev1.Envelope_builder{
+				EliminatedMessage: sessionv1.EliminatedMessage_builder{
+					PlayerId:                    new(playerID),
+					IsMessageToEliminatedPlayer: new(id == playerID),
+					RemainingPlayers:            new(int32(s.logic.PlayersRemaining())),
+				}.Build(),
+			}.Build())
+		}
+
+		s.broadcastMessage(fmt.Sprintf(
+			"Player %s has made an incorrect accusation and has been eliminated.",
+			playerID,
+		))
+	}
 
 	if s.logic.PlayersRemaining() == 0 {
 		s.broadcastMessage("All players have been eliminated. Game Over!")
+
+		for _, id := range s.joinOrder {
+			s.sendTo(id, envelopev1.Envelope_builder{
+				GameOver: sessionv1.GameOver_builder{
+					PlayerId:                 new(playerID),
+					IsMessageToWinningPlayer: new(false),
+					AllPlayersEliminated:     new(true),
+				}.Build(),
+			}.Build())
+		}
 
 		s.logic.EndGame()
 
