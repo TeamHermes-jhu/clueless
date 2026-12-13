@@ -743,6 +743,20 @@ func (s *Session) stopTurnTimer() {
 }
 
 func (s *Session) turnTimedOut() {
+	if disproverID, waiting := s.logic.GetPendingDisprover(); waiting {
+		response, err := s.logic.RandomDisproveResponse()
+		if err != nil {
+			s.logger.Error("Could not automatically disprove suggestion", "error", err)
+			s.cancelDisprove(disproverID)
+
+			return
+		}
+
+		s.disprove(disproverID, response)
+
+		return
+	}
+
 	s.broadcastMessage(fmt.Sprintf("player %s ran out of time", s.logic.GetCurrentPlayer()))
 	s.endTurn()
 }

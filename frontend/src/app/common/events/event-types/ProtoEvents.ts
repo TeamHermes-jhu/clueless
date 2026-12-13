@@ -23,6 +23,7 @@ import type {
   PlayerCharacter,
   EliminatedMessage,
   GameOver,
+  TimeLeftUpdate,
 } from './gen/session/v1/session_pb';
 import type { EndTurn, TurnIndication } from './gen/session/v1/turn_indication_pb';
 import type {
@@ -61,8 +62,12 @@ export interface ProtoPayloadMap {
   [MessageType.GetCharacterForPlayerRequest]: GetCharacterForPlayerRequest;
   [MessageType.PlayerCharacter]: PlayerCharacter;
   [MessageType.TurnIndication]: TurnIndication;
+<<<<<<< HEAD
   [MessageType.EliminatedMessage]: EliminatedMessage;
   [MessageType.GameOver]: GameOver;
+=======
+  [MessageType.TimeLeftUpdate]: TimeLeftUpdate;
+>>>>>>> 75a7a30 (add the rest of the files and randomly choose card)
 }
 
 export type ProtoMessageType = keyof ProtoPayloadMap;
@@ -109,8 +114,12 @@ export const ENVELOPE_MESSAGE_TYPES = {
   getCharacterForPlayerRequest: MessageType.GetCharacterForPlayerRequest,
   playerCharacter: MessageType.PlayerCharacter,
   turnIndication: MessageType.TurnIndication,
+<<<<<<< HEAD
   eliminatedMessage: MessageType.EliminatedMessage,
   gameOver: MessageType.GameOver,
+=======
+  timeLeftUpdate: MessageType.TimeLeftUpdate,
+>>>>>>> 75a7a30 (add the rest of the files and randomly choose card)
 } as const satisfies { [K in EnvelopeCase]: MessageTypeFor<EnvelopeValue<K>> };
 
 // Converts a received Envelope into its bus event, or null if it has no payload.
