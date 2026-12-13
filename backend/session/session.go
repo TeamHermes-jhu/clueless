@@ -586,7 +586,6 @@ func (s *Session) accuse(accusation *suggestionv1.AccusationRequest) {
 				GameOver: sessionv1.GameOver_builder{
 					PlayerId:                 new(playerID),
 					IsMessageToWinningPlayer: new(id == playerID),
-					AllPlayersEliminated:     new(false),
 				}.Build(),
 			}.Build())
 		}
@@ -602,7 +601,7 @@ func (s *Session) accuse(accusation *suggestionv1.AccusationRequest) {
 		return
 	}
 
-	if s.logic.PlayersRemaining() > 0 {
+	if s.logic.PlayersRemaining() > 1 {
 		for _, id := range s.joinOrder {
 			s.sendTo(id, envelopev1.Envelope_builder{
 				EliminatedMessage: sessionv1.EliminatedMessage_builder{
@@ -619,15 +618,22 @@ func (s *Session) accuse(accusation *suggestionv1.AccusationRequest) {
 		))
 	}
 
-	if s.logic.PlayersRemaining() == 0 {
-		s.broadcastMessage("All players have been eliminated. Game Over!")
+	if s.logic.PlayersRemaining() == 1 {
+		s.broadcastMessage("Only one player remains. Game Over!")
+
+		winningPlayerID := ""
+
+		for _, id := range s.joinOrder {
+			if !s.logic.IsEliminated(id) {
+				winningPlayerID = id
+			}
+		}
 
 		for _, id := range s.joinOrder {
 			s.sendTo(id, envelopev1.Envelope_builder{
 				GameOver: sessionv1.GameOver_builder{
-					PlayerId:                 new(playerID),
-					IsMessageToWinningPlayer: new(false),
-					AllPlayersEliminated:     new(true),
+					PlayerId:                 new(winningPlayerID),
+					IsMessageToWinningPlayer: new(id == winningPlayerID),
 				}.Build(),
 			}.Build())
 		}

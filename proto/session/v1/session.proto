@@ -95,5 +95,4 @@ message EliminatedMessage {
 message GameOver {
   string player_id = 1; // The ID of the player who won the game
   bool is_message_to_winning_player = 2; // Indicates if the message is intended for the winning player
-  bool all_players_eliminated = 3; // Indicates if all players have been eliminated, resulting in a game over
 }

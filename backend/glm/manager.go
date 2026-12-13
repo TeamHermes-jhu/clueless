@@ -153,6 +153,12 @@ func (g *GameLogicManager) PlayersRemaining() int {
 	return count
 }
 
+// IsEliminated checks to see if a player has been eliminated.
+func (g *GameLogicManager) IsEliminated(playerID string) bool {
+	_, eliminated := g.eliminated[playerID]
+	return eliminated
+}
+
 // EndGame ends the game when called.
 func (*GameLogicManager) EndGame() {
 	// TO DO

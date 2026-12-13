@@ -36,9 +36,7 @@ export class IntegratedBoard {
           Please remain in the session to watch the rest of the game and disprove suggestions as needed. `
           : `Player ${eliminatedMessage.playerId} has made an incorrect accusation and has been eliminated from the game. `;
 
-        const playersRemainingMessage = eliminatedMessage.remainingPlayers === 1
-          ? `There is ${eliminatedMessage.remainingPlayers} player remaining. `
-          : `There are ${eliminatedMessage.remainingPlayers} players remaining. `;
+        const playersRemainingMessage = `There are ${eliminatedMessage.remainingPlayers} players remaining. `;
 
         const message = playerMessage + playersRemainingMessage;
 
@@ -49,11 +47,9 @@ export class IntegratedBoard {
       .on(MessageType.GameOver)
       .pipe(takeUntilDestroyed())
       .subscribe((gameOver) => {
-        const message = gameOver.allPlayersEliminated ?
-          `All players have been eliminated. Game Over! Please join a new session to play again.`
-          : (gameOver.isMessageToWinningPlayer
+        const message = gameOver.isMessageToWinningPlayer
           ? `Congratulations! You have won the game! Please join a new session to play again.`
-          : `Player ${gameOver.playerId} has won the game! Please join a new session to play again.`);
+          : `Player ${gameOver.playerId} has won the game! Please join a new session to play again.`;
         this.gameOverMessage.set(message);
       });
   }
