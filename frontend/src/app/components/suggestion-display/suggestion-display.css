@@ -1,0 +1,51 @@
+.suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 2px solid black;
+  border-radius: 0.5rem;
+  background: white;
+  color: black;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 35%);
+}
+
+.heading {
+  margin: 0;
+  text-align: center;
+}
+
+.cards {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 7rem;
+  overflow: hidden;
+  border: 2px solid black;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.card.shown {
+  border-color: var(--p-green-500, #22c55e);
+  box-shadow: 0 0 0 3px var(--p-green-500, #22c55e);
+}
+
+.card-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.card-name {
+  padding: 0.5rem;
+  line-height: 1rem;
+}

@@ -543,6 +543,8 @@ func (s *Session) suggest(suggestion *suggestionv1.SuggestionRequest) {
 
 	s.broadcastMessage(result.Announcement)
 
+	s.broadcast(envelopev1.Envelope_builder{Suggest: suggestion}.Build())
+
 	if result.Moved != "" {
 		s.broadcastMessage(result.Moved)
 		s.broadcastMove(sessionv1.Move_builder{
@@ -556,6 +558,7 @@ func (s *Session) suggest(suggestion *suggestionv1.SuggestionRequest) {
 	// Nobody holds a suggested card, so the suggester hears about it right away.
 	if result.DisproverID == "" {
 		s.sendMessageTo(suggestion.GetPlayerId(), suggestNoneFmt)
+		s.broadcastSuggestionSettled(suggestion.GetSuggestionId(), "", false)
 
 		return
 	}

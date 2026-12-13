@@ -78,17 +78,17 @@ func (g *GameLogicManager) GetDisproveOptions() []*cardsv1.Card {
 }
 
 // CancelDisprove drops a pending disprove request, for when the asked player cannot answer
-// anymore. It returns the player that made the suggestion and whether there was anything to
-// cancel.
-func (g *GameLogicManager) CancelDisprove() (string, bool) {
+// anymore. It returns the player that made the suggestion, the id of the cancelled suggestion,
+// and whether there was anything to cancel.
+func (g *GameLogicManager) CancelDisprove() (string, int32, bool) {
 	if g.pendingDisprove == nil {
-		return "", false
+		return "", 0, false
 	}
 
-	suggesterID := g.pendingDisprove.suggestion.GetPlayerId()
+	suggestion := g.pendingDisprove.suggestion
 	g.pendingDisprove = nil
 
-	return suggesterID, true
+	return suggestion.GetPlayerId(), suggestion.GetSuggestionId(), true
 }
 
 func (g *GameLogicManager) disproveOptions(
