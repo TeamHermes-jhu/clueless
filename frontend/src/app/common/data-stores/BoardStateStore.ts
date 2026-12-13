@@ -109,14 +109,6 @@ export class BoardStateStore {
       });
 
     eventBus
-      .on(MessageType.SuggestionResponse)
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        this.suggestParentTurnTimeLeft.set(null);
-        this.endsAt.set(Date.now() + (this.suggestParentTurnTimeLeft() ?? 0) * 1000);
-      });
-
-    eventBus
       .subscribe(MessageType.Error)
       .pipe(
         filter(({ event }) => event.producer === EventProducer.SERVER),
