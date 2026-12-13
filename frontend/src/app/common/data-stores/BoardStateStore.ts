@@ -36,12 +36,14 @@ export class BoardStateStore {
   private readonly playerStore = inject(PlayerStore);
   private readonly state = signal<BoardState>(BoardStateStore.load());
   private readonly requestedMove = signal<LocationKey | null>(null);
+  private readonly endsAt = signal<number | null>(null);
 
   readonly locations: Signal<Readonly<Record<string, LocationKey>>> = computed(
     () => this.state().locations,
   );
   readonly currentPlayerId: Signal<string | null> = computed(() => this.state().currentPlayerId);
   readonly pendingMove: Signal<LocationKey | null> = this.requestedMove.asReadonly();
+  readonly turnEndsAt: Signal<number | null> = this.endsAt.asReadonly();
   readonly isMyTurn: Signal<boolean> = computed(() => {
     const me = this.playerStore.playerId();
     return me !== null && me === this.state().currentPlayerId;
@@ -83,7 +85,8 @@ export class BoardStateStore {
     eventBus
       .on(MessageType.TurnIndication)
       .pipe(takeUntilDestroyed())
-      .subscribe(({ currentPlayer }) => {
+      .subscribe(({ currentPlayer, turnSeconds }) => {
+        this.endsAt.set(Date.now() + turnSeconds * 1000);
         this.state.update((current) => ({
           ...current,
           currentPlayerId: currentPlayer?.playerName ?? null,

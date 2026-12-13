@@ -44,7 +44,7 @@ const (
 	whiteStartingHall   = 6
 
 	// text formats for game initialization.
-	caseFileFmt = "Case file contents: suspect %s, room %s, weapon %s"
+	caseFileFmt = "Case file contents: suspect %s, weapon %s, room %s"
 )
 
 // startingHalls maps each character to their starting hall.
