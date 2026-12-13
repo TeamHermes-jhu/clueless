@@ -12,7 +12,10 @@ import { EventBus } from '../../common/events/event-bus/event-bus';
 import { EventProducer, MessageType } from '../../common/events/event-types/AppEvents';
 import { Characters, Rooms, Weapons } from '../../common/events/event-types/gen/cards/v1/cards_pb';
 import { EndTurnSchema } from '../../common/events/event-types/gen/session/v1/turn_indication_pb';
-import { AccusationRequestSchema, SuggestionRequestSchema } from '../../common/events/event-types/gen/suggestion/v1/suggestion_pb';
+import {
+  AccusationRequestSchema,
+  SuggestionRequestSchema,
+} from '../../common/events/event-types/gen/suggestion/v1/suggestion_pb';
 import { CardAccessService } from '../../services/CardAccessService';
 
 const CHARACTERS = [
@@ -24,7 +27,7 @@ const CHARACTERS = [
   Characters.PLUM,
 ];
 
-function toOptions(enumObject: object) {
+function toOptions<T extends number>(enumObject: Record<string, string | T>) {
   return Object.entries(enumObject)
     .filter(([, value]) => typeof value === 'number' && value !== 0)
     .map(([key, value]) => ({
@@ -32,7 +35,7 @@ function toOptions(enumObject: object) {
         .split('_')
         .map((word) => word[0] + word.slice(1).toLowerCase())
         .join(' '),
-      value: value as number,
+      value: value as T,
     }));
 }
 
@@ -125,7 +128,7 @@ export class Landmark {
     this.eventBus.publish({
       type: MessageType.SuggestionRequest,
       producer: EventProducer.CLIENT,
-      payload: create(SuggestionRequestSchema, {  character, weapon, room  }),
+      payload: create(SuggestionRequestSchema, { character, weapon, room }),
     });
     this.suggesting.set(false);
   }

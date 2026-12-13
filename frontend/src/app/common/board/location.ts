@@ -26,7 +26,7 @@ export function locationKeyOf(moveTo: MoveTarget): LocationKey | null {
 
 export function roomOf(key: LocationKey): Rooms | null {
   const [kind, value] = key.split(':');
-  return kind === 'room' ? (Number(value) as Rooms) : null;
+  return kind === 'room' ? Number(value) : null;
 }
 
 export function isLocationKey(value: unknown): value is LocationKey {
