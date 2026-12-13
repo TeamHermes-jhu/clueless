@@ -16,9 +16,22 @@ app-landmark {
 }
 
 .play-area {
+  position: relative;
   display: flex;
   flex: 1;
   min-height: 0;
+}
+
+app-suggestion-display {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  transform: translateX(-50%);
 }
 
 app-board {
@@ -26,7 +39,3 @@ app-board {
   min-width: 0;
 }
 
-app-game-terminal {
-  width: 35%;
-  min-width: 20rem;
-}

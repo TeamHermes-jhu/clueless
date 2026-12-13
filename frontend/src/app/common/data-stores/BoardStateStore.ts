@@ -2,7 +2,8 @@ import type { Signal } from '@angular/core';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { isLocationKey, locationKeyOf, type LocationKey } from '../board/location';
+import { isLocationKey, locationKeyOf, roomOf, type LocationKey } from '../board/location';
+import type { Rooms } from '../events/event-types/gen/cards/v1/cards_pb';
 import { EventBus } from '../events/event-bus/event-bus';
 import { EventProducer, MessageType } from '../events/event-types/AppEvents';
 import { PlayerStore } from './PlayerStore';
@@ -47,6 +48,11 @@ export class BoardStateStore {
   readonly isMyTurn: Signal<boolean> = computed(() => {
     const me = this.playerStore.playerId();
     return me !== null && me === this.state().currentPlayerId;
+  });
+  readonly myRoom: Signal<Rooms | null> = computed(() => {
+    const me = this.playerStore.playerId();
+    const location = me === null ? undefined : this.state().locations[me];
+    return location === undefined ? null : roomOf(location);
   });
   readonly canMove: Signal<boolean> = computed(
     () => this.isMyTurn() && !this.state().movedThisTurn && this.requestedMove() === null,

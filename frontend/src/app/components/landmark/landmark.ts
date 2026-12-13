@@ -12,7 +12,7 @@ import { EventBus } from '../../common/events/event-bus/event-bus';
 import { EventProducer, MessageType } from '../../common/events/event-types/AppEvents';
 import { Characters, Rooms, Weapons } from '../../common/events/event-types/gen/cards/v1/cards_pb';
 import { EndTurnSchema } from '../../common/events/event-types/gen/session/v1/turn_indication_pb';
-import { AccusationRequestSchema } from '../../common/events/event-types/gen/suggestion/v1/suggestion_pb';
+import { AccusationRequestSchema, SuggestionRequestSchema } from '../../common/events/event-types/gen/suggestion/v1/suggestion_pb';
 import { CardAccessService } from '../../services/CardAccessService';
 
 const CHARACTERS = [
@@ -64,9 +64,15 @@ export class Landmark {
   protected readonly weapons = toOptions(Weapons);
   protected readonly rooms = toOptions(Rooms);
   protected readonly accusing = signal(false);
+  protected readonly suggesting = signal(false);
   protected readonly suspect = signal<Characters | null>(null);
   protected readonly weapon = signal<Weapons | null>(null);
   protected readonly room = signal<Rooms | null>(null);
+
+  protected readonly roomLabel = computed(() => {
+    const room = this.room();
+    return this.rooms.find((option) => option.value === room)?.label ?? null;
+  });
 
   protected readonly avatars = computed(() => {
     const order = this.turnOrder();
@@ -94,11 +100,34 @@ export class Landmark {
       .subscribe(({ players }) => this.turnOrder.set([...players]));
   }
 
+  protected openSuggestion(): void {
+    this.suspect.set(null);
+    this.weapon.set(null);
+    this.room.set(this.boardState.myRoom());
+    this.suggesting.set(true);
+  }
+
   protected openAccusation(): void {
     this.suspect.set(null);
     this.weapon.set(null);
     this.room.set(null);
     this.accusing.set(true);
+  }
+
+  protected suggest(): void {
+    const character = this.suspect();
+    const weapon = this.weapon();
+    const room = this.room();
+    if (character === null || weapon === null || room === null) {
+      return;
+    }
+
+    this.eventBus.publish({
+      type: MessageType.SuggestionRequest,
+      producer: EventProducer.CLIENT,
+      payload: create(SuggestionRequestSchema, {  character, weapon, room  }),
+    });
+    this.suggesting.set(false);
   }
 
   protected accuse(): void {

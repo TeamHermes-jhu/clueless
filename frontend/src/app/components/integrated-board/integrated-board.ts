@@ -8,14 +8,14 @@ import { MessageType } from '../../common/events/event-types/AppEvents';
 import { Board } from '../board/board';
 import { GameOver } from '../game-over/game-over';
 import { GameSidebar } from '../game-sidebar/game-sidebar';
-import { GameTerminal } from '../game-terminal/game-terminal';
 import { Landmark } from '../landmark/landmark';
 import { PlayerHand } from '../player-hand/player-hand';
+import { SuggestionDisplay } from '../suggestion-display/suggestion-display';
 import { PopupMessage } from '../popup-message/popup-message';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Board, GameSidebar, Landmark, PlayerHand, PopupMessage, GameOver, GameTerminal],
+  imports: [Board, GameSidebar, Landmark, PlayerHand, PopupMessage, GameOver, SuggestionDisplay],
   selector: 'app-integrated-board',
   styleUrl: './integrated-board.css',
   templateUrl: './integrated-board.html',
@@ -32,7 +32,7 @@ export class IntegratedBoard {
       .pipe(takeUntilDestroyed())
       .subscribe((eliminatedMessage: EliminatedMessage) => {
         const playerMessage = eliminatedMessage.isMessageToEliminatedPlayer
-          ? `You have made an incorrect accusation and have been eliminated from the game. 
+          ? `You have made an incorrect accusation and have been eliminated from the game.
           Please remain in the session to watch the rest of the game and disprove suggestions as needed. `
           : `Player ${eliminatedMessage.playerId} has made an incorrect accusation and has been eliminated from the game. `;
 

@@ -47,16 +47,45 @@ func (s *Session) requestDisprove(disproverID string, suggestion *suggestionv1.S
 	}.Build())
 }
 
+func (s *Session) broadcastSuggestionSettled(suggestionID int32, responderID string, hasCard bool) {
+	s.broadcast(settledResponse(suggestionID, responderID, hasCard))
+}
+
+func (s *Session) sendSuggestionSettled(suggesterID string, reveal *suggestionv1.SuggestionResponse) {
+	s.sendTo(suggesterID, envelopev1.Envelope_builder{SuggestionResponse: reveal}.Build())
+
+	settled := settledResponse(reveal.GetSuggestionId(), reveal.GetResponderId(), reveal.GetHasCard())
+
+	for id := range s.players {
+		if id == suggesterID {
+			continue
+		}
+
+		s.sendTo(id, settled)
+	}
+}
+
+func settledResponse(suggestionID int32, responderID string, hasCard bool) *envelopev1.Envelope {
+	return envelopev1.Envelope_builder{
+		SuggestionResponse: suggestionv1.SuggestionResponse_builder{
+			SuggestionId: new(suggestionID),
+			ResponderId:  new(responderID),
+			HasCard:      new(hasCard),
+		}.Build(),
+	}.Build()
+}
+
 // cancelDisprove drops the pending disprove request and tells the suggester that the asked
 // player is gone. It does nothing when no request is pending.
 func (s *Session) cancelDisprove(disproverID string) {
-	suggesterID, cancelled := s.logic.CancelDisprove()
+	suggesterID, suggestionID, cancelled := s.logic.CancelDisprove()
 	if !cancelled {
 		return
 	}
 
 	s.logger.Info("Cancelled disprove request", "disprover_id", disproverID)
 	s.sendMessageTo(suggesterID, fmt.Sprintf(disproveGoneFmt, disproverID))
+	s.broadcastSuggestionSettled(suggestionID, disproverID, false)
 }
 
 // disprove handles a player's answer to a disprove request.
@@ -84,6 +113,7 @@ func (s *Session) disprove(playerID string, resp *suggestionv1.SuggestionRespons
 	s.sendMessageTo(result.SuggesterID, reveal)
 
 	s.broadcastMessage(result.Message)
+	s.sendSuggestionSettled(result.SuggesterID, result.Reveal)
 }
 
 // rejectWhileDisproving refuses a turn action while a player still has to show a card.

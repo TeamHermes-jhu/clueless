@@ -543,6 +543,8 @@ func (s *Session) suggest(suggestion *suggestionv1.SuggestionRequest) {
 
 	s.broadcastMessage(result.Announcement)
 
+	s.broadcast(envelopev1.Envelope_builder{Suggest: suggestion}.Build())
+
 	if result.Moved != "" {
 		s.broadcastMessage(result.Moved)
 		s.broadcastMove(sessionv1.Move_builder{
@@ -556,6 +558,7 @@ func (s *Session) suggest(suggestion *suggestionv1.SuggestionRequest) {
 	// Nobody holds a suggested card, so the suggester hears about it right away.
 	if result.DisproverID == "" {
 		s.sendMessageTo(suggestion.GetPlayerId(), suggestNoneFmt)
+		s.broadcastSuggestionSettled(suggestion.GetSuggestionId(), "", false)
 
 		return
 	}
@@ -590,6 +593,15 @@ func (s *Session) accuse(accusation *suggestionv1.AccusationRequest) {
 	if result.Announcement != "" {
 		s.broadcastMessage(result.Announcement)
 	}
+
+	// Everyone may see what was accused and how it turned out.
+	s.broadcast(envelopev1.Envelope_builder{Accuse: accusation}.Build())
+	s.broadcast(envelopev1.Envelope_builder{
+		AccusationResponse: suggestionv1.AccusationResponse_builder{
+			AccusationId: new(accusation.GetAccusationId()),
+			IsCorrect:    new(result.IsCorrect),
+		}.Build(),
+	}.Build())
 
 	if result.IsCorrect {
 		for _, id := range s.joinOrder {

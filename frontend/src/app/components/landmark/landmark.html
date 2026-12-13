@@ -22,6 +22,15 @@
   </button>
   <button
     pButton
+    severity="warn"
+    size="large"
+    [disabled]="!isMyTurn()"
+    (click)="openSuggestion()"
+  >
+    Suggest
+  </button>
+  <button
+    pButton
     severity="danger"
     size="large"
     [disabled]="!isMyTurn()"
@@ -30,6 +39,48 @@
     Accuse
   </button>
 </div>
+
+<p-dialog
+  header="Make a suggestion"
+  [modal]="true"
+  [style]="{ width: '22rem' }"
+  [(visible)]="suggesting"
+>
+  <div class="suggestion">
+    @if (roomLabel() === null) {
+      <p>You must be in a room to make a suggestion.</p>
+    } @else {
+      <p>Room: <strong>{{ roomLabel() }}</strong></p>
+    }
+    <p-select
+      [options]="suspects"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Suspect"
+      ariaLabel="Suspect"
+      appendTo="body"
+      [(ngModel)]="suspect"
+    />
+    <p-select
+      [options]="weapons"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Weapon"
+      ariaLabel="Weapon"
+      appendTo="body"
+      [(ngModel)]="weapon"
+    />
+    <button
+      pButton
+      severity="warn"
+      [disabled]="!isMyTurn() || suspect() === null || weapon() === null || room() === null"
+      (click)="suggest()"
+    >
+      Suggest
+    </button>
+  </div>
+</p-dialog>
+
 
 <p-dialog
   header="Make an accusation"
@@ -76,3 +127,4 @@
     </button>
   </div>
 </p-dialog>
+

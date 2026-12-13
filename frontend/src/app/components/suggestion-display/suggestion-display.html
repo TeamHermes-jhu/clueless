@@ -1,0 +1,63 @@
+@if (cards().length > 0) {
+  <div class="suggestion" role="status">
+    <p class="heading">
+      @if (result(); as result) {
+        @if (result.outcome === 'nobody') {
+          No one is able to disprove
+        } @else if (shownName()) {
+          <strong>{{ result.responderId }}</strong> has shown you <strong>{{ shownName() }}</strong>
+        } @else {
+          <strong>{{ result.responderId }}</strong> has disproved the suggestion
+        }
+      } @else if (suggester()) {
+        <strong>{{ suggester() }}</strong> suggested — waiting for a card to be shown.
+      } @else {
+        Waiting for a card to be shown.
+      }
+    </p>
+
+    <div class="cards">
+      @for (card of cards(); track card.name) {
+        <div class="card" [class.shown]="card.shown">
+          @if (card.image) {
+            <img class="card-image" [src]="card.image" [alt]="card.name" />
+          }
+          <span class="card-name">{{ card.name }}</span>
+        </div>
+      }
+    </div>
+
+    @if (result()) {
+      <button pButton severity="secondary" size="small" (click)="dismiss()">Dismiss</button>
+    }
+  </div>
+}
+
+@if (accusationCards().length > 0) {
+  <div class="suggestion" role="status">
+    <p class="heading">
+      <strong>{{ accuser() }}</strong> has accused {{ accusationSummary() }}
+    </p>
+
+    @if (isCorrect() === false) {
+      <p class="heading eliminated">
+        <strong>{{ accuser() }}</strong> is incorrect and has been eliminated
+      </p>
+    } @else if (isCorrect() === true) {
+      <p class="heading correct"><strong>{{ accuser() }}</strong> is correct and wins the game</p>
+    }
+
+    <div class="cards">
+      @for (card of accusationCards(); track card.name) {
+        <div class="card">
+          @if (card.image) {
+            <img class="card-image" [src]="card.image" [alt]="card.name" />
+          }
+          <span class="card-name">{{ card.name }}</span>
+        </div>
+      }
+    </div>
+
+    <button pButton severity="secondary" size="small" (click)="dismissAccusation()">Dismiss</button>
+  </div>
+}
