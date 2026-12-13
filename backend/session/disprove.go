@@ -2,6 +2,7 @@ package session
 
 import (
 	"fmt"
+	"time"
 
 	envelopev1 "github.com/TeamHermes-jhu/clueless/backend/internal/gen/envelope/v1"
 	sessionv1 "github.com/TeamHermes-jhu/clueless/backend/internal/gen/session/v1"
@@ -29,6 +30,9 @@ func (s *Session) requestDisprove(disproverID string, suggestion *suggestionv1.S
 		return
 	}
 
+	s.suggestParentTurnTimeLeft = time.Until(s.turnDeadline)
+	s.turnTimerPausedForDisprove = true
+	s.resetTurnTimer(s.turnDuration)
 	s.sendMessageTo(suggestion.GetPlayerId(), fmt.Sprintf(suggestPendingFmt, disproverID))
 
 	s.sendMessageTo(disproverID, fmt.Sprintf(
@@ -83,6 +87,7 @@ func (s *Session) cancelDisprove(disproverID string) {
 		return
 	}
 
+	s.resumeParentTurnTimer()
 	s.logger.Info("Cancelled disprove request", "disprover_id", disproverID)
 	s.sendMessageTo(suggesterID, fmt.Sprintf(disproveGoneFmt, disproverID))
 	s.broadcastSuggestionSettled(suggestionID, disproverID, false)
@@ -96,6 +101,8 @@ func (s *Session) disprove(playerID string, resp *suggestionv1.SuggestionRespons
 
 		return
 	}
+
+	s.resumeParentTurnTimer()
 
 	var reveal string
 
@@ -114,6 +121,17 @@ func (s *Session) disprove(playerID string, resp *suggestionv1.SuggestionRespons
 
 	s.broadcastMessage(result.Message)
 	s.sendSuggestionSettled(result.SuggesterID, result.Reveal)
+}
+
+func (s *Session) resumeParentTurnTimer() {
+	if !s.turnTimerPausedForDisprove {
+		return
+	}
+
+	duration := s.suggestParentTurnTimeLeft
+	s.suggestParentTurnTimeLeft = 0
+	s.turnTimerPausedForDisprove = false
+	s.resetTurnTimer(duration)
 }
 
 // rejectWhileDisproving refuses a turn action while a player still has to show a card.
