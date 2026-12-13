@@ -1,13 +1,3 @@
-<div class="main">
-	<app-landmark/>
-	<div class="play-area">
-		<app-suggestion-display/>
-		<app-board/>
-	</div>
-</div>
-<app-game-sidebar/>
-<app-player-hand/>
-
 @if (gameOverMessage(); as message) {
 <app-game-over [message]="message"/>
 } @else {

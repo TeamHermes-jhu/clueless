@@ -21,7 +21,7 @@ const (
 	maxPlayers            = 6
 	minimumPlayersToStart = 3
 
-	startGameDelay = time.Second * 120
+	startGameDelay = time.Second * 10
 
 	gameFullAndAllSelectedMessage = "Game is full and all characters are selected. Starting game."
 	gameTimerFmt                  = "%d/6 players. Game starts in %ds"
