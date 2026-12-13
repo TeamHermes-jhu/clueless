@@ -19,9 +19,9 @@ import (
 
 const (
 	maxPlayers            = 6
-	minimumPlayersToStart = 2
+	minimumPlayersToStart = 3
 
-	startGameDelay = time.Second * 5
+	startGameDelay = time.Second * 120
 
 	gameFullAndAllSelectedMessage = "Game is full and all characters are selected. Starting game."
 	gameTimerFmt                  = "%d/6 players. Game starts in %ds"
