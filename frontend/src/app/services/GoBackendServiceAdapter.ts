@@ -141,6 +141,13 @@ export class GoBackendServiceAdapter extends AbstractServiceAdapter {
         EventProducer.CLIENT,
       )
       .on(
+        MessageType.Message,
+        (message) => {
+          this.sendAsPlayer((playerId) => ({ case: 'msg', value: { ...message, playerId } }));
+        },
+        EventProducer.CLIENT,
+      )
+      .on(
         MessageType.GetCharacterForPlayerRequest,
         (getCharacterForPlayerRequest) => {
           this.sendAsPlayer((playerId) => ({

@@ -1,0 +1,26 @@
+<section class="chat" aria-label="Chat">
+  <h2 class="chat-title">Chat</h2>
+
+  <ol #messageList class="messages" aria-live="polite">
+    @for (message of messages(); track $index) {
+      <li class="message">
+        <span class="sender">Player {{ message.playerId }}:</span> {{ message.msg }}
+      </li>
+    } @empty {
+      <li class="empty">No messages yet.</li>
+    }
+  </ol>
+
+  <div class="composer">
+    <input
+      pInputText
+      type="text"
+      placeholder="Send a message"
+      aria-label="Chat message"
+      maxlength="500"
+      [(ngModel)]="draft"
+      (keydown.enter)="onSend()"
+    />
+    <button pButton [disabled]="!draft().trim()" (click)="onSend()">Send</button>
+  </div>
+</section>

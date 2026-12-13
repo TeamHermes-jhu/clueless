@@ -98,10 +98,10 @@ func TestHandleWS_SuccessfulHandshakeAndRoundTrip(t *testing.T) {
 
 	require.Equal(t, http.StatusSwitchingProtocols, resp.StatusCode)
 
-	// A message sent before the game has started should come back as an
+	// A turn action sent before the game has started should come back as an
 	// error envelope, proving the read/write pumps are wired up.
 	env := envelopev1.Envelope_builder{
-		Msg: sessionv1.Message_builder{Msg: new("hello")}.Build(),
+		EndTurn: sessionv1.EndTurn_builder{PlayerId: new("alice")}.Build(),
 	}.Build()
 
 	data, err := protojson.Marshal(env)
@@ -116,6 +116,43 @@ func TestHandleWS_SuccessfulHandshakeAndRoundTrip(t *testing.T) {
 	var replyEnv envelopev1.Envelope
 	require.NoError(t, protojson.Unmarshal(reply, &replyEnv))
 	assert.Equal(t, "error game not started", replyEnv.GetError().GetError())
+}
+
+func TestHandleWS_ChatMessageIsBroadcastWithSender(t *testing.T) {
+	s := newTestServer()
+
+	ts := httptest.NewServer(s.mux)
+	defer ts.Close()
+
+	sessionID := joinAndGetSessionID(t, ts, "alice")
+
+	url := wsURL(t, ts, fmt.Sprintf("session=%s&player=alice", sessionID))
+
+	conn, resp, err := dial(t, url)
+	require.NoError(t, err)
+
+	defer conn.Close()
+
+	require.Equal(t, http.StatusSwitchingProtocols, resp.StatusCode)
+
+	// Chat works before the game starts and comes back stamped with the sender.
+	env := envelopev1.Envelope_builder{
+		Msg: sessionv1.Message_builder{Msg: new("  hello  ")}.Build(),
+	}.Build()
+
+	data, err := protojson.Marshal(env)
+	require.NoError(t, err)
+	require.NoError(t, conn.WriteMessage(websocket.TextMessage, data))
+
+	require.NoError(t, conn.SetReadDeadline(time.Now().Add(2*time.Second)))
+
+	_, reply, err := conn.ReadMessage()
+	require.NoError(t, err)
+
+	var replyEnv envelopev1.Envelope
+	require.NoError(t, protojson.Unmarshal(reply, &replyEnv))
+	assert.Equal(t, "hello", replyEnv.GetMsg().GetMsg())
+	assert.Equal(t, "alice", replyEnv.GetMsg().GetPlayerId())
 }
 
 // joinAndGetSessionID calls /join_session over HTTP and returns the

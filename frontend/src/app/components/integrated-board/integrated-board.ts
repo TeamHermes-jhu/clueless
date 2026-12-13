@@ -6,6 +6,7 @@ import type { EliminatedMessage } from '../../common/events/event-types/gen/sess
 import { MessageType } from '../../common/events/event-types/AppEvents';
 
 import { Board } from '../board/board';
+import { ChatBox } from '../chat-box/chat-box';
 import { GameOver } from '../game-over/game-over';
 import { GameSidebar } from '../game-sidebar/game-sidebar';
 import { Landmark } from '../landmark/landmark';
@@ -15,7 +16,16 @@ import { PopupMessage } from '../popup-message/popup-message';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Board, GameSidebar, Landmark, PlayerHand, PopupMessage, GameOver, SuggestionDisplay],
+  imports: [
+    Board,
+    ChatBox,
+    GameSidebar,
+    Landmark,
+    PlayerHand,
+    PopupMessage,
+    GameOver,
+    SuggestionDisplay,
+  ],
   selector: 'app-integrated-board',
   styleUrl: './integrated-board.css',
   templateUrl: './integrated-board.html',
