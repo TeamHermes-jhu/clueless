@@ -85,3 +85,14 @@ message PlayerCharacter {
   string player_id_requested = 1;
   cards.v1.Characters character = 2;
 }
+
+message EliminatedMessage {
+  string player_id = 1; // The ID of the player who made the incorrect accusation
+  bool is_message_to_eliminated_player = 2; // Indicates if the message is intended for the eliminated player
+  int32 remaining_players = 3; // The number of players remaining in the game after the elimination
+}
+
+message GameOver {
+  string player_id = 1; // The ID of the player who won the game
+  bool is_message_to_winning_player = 2; // Indicates if the message is intended for the winning player
+}
