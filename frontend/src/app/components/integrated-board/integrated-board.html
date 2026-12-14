@@ -1,16 +1,14 @@
 @if (gameOverMessage(); as message) {
   <app-game-over [message]="message" />
 } @else {
-  <div class="main">
-    <app-landmark />
-    <div class="play-area">
-      <app-board />
+<div class="main">
+	<app-landmark/>
+	<div class="play-area">
+		<app-suggestion-display/>
+		<app-board/>
       <app-chat-box />
-    </div>
-  </div>
-  <app-game-sidebar />
-  <app-player-hand />
-  @if (popupMessage(); as message) {
-    <app-popup-message [message]="message" (closed)="closePopup()" />
-  }
+	</div>
+</div>
+<app-game-sidebar/>
+<app-player-hand/>
 }

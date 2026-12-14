@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { EventBus } from '../../common/events/event-bus/event-bus';
-import type { EliminatedMessage } from '../../common/events/event-types/gen/session/v1/session_pb';
 import { MessageType } from '../../common/events/event-types/AppEvents';
 
 import { Board } from '../board/board';
@@ -12,20 +11,10 @@ import { GameSidebar } from '../game-sidebar/game-sidebar';
 import { Landmark } from '../landmark/landmark';
 import { PlayerHand } from '../player-hand/player-hand';
 import { SuggestionDisplay } from '../suggestion-display/suggestion-display';
-import { PopupMessage } from '../popup-message/popup-message';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    Board,
-    ChatBox,
-    GameSidebar,
-    Landmark,
-    PlayerHand,
-    PopupMessage,
-    GameOver,
-    SuggestionDisplay,
-  ],
+  imports: [Board, ChatBox, GameSidebar, Landmark, PlayerHand, GameOver, SuggestionDisplay],
   selector: 'app-integrated-board',
   styleUrl: './integrated-board.css',
   templateUrl: './integrated-board.html',
@@ -33,26 +22,10 @@ import { PopupMessage } from '../popup-message/popup-message';
 export class IntegratedBoard {
   private readonly eventBus = inject(EventBus);
   private readonly router = inject(Router);
-  protected readonly popupMessage = signal<string | null>(null);
   protected readonly gameOverMessage = signal<string | null>(null);
 
   constructor() {
-    this.eventBus
-      .on(MessageType.EliminatedMessage)
-      .pipe(takeUntilDestroyed())
-      .subscribe((eliminatedMessage: EliminatedMessage) => {
-        const playerMessage = eliminatedMessage.isMessageToEliminatedPlayer
-          ? `You have made an incorrect accusation and have been eliminated from the game.
-          Please remain in the session to watch the rest of the game and disprove suggestions as needed. `
-          : `Player ${eliminatedMessage.playerId} has made an incorrect accusation and has been eliminated from the game. `;
-
-        const playersRemainingMessage = `There are ${eliminatedMessage.remainingPlayers} players remaining. `;
-
-        const message = playerMessage + playersRemainingMessage;
-
-        this.popupMessage.set(message);
-      });
-
+    // Eliminations are shown by the accusation cards in app-suggestion-display.
     this.eventBus
       .on(MessageType.GameOver)
       .pipe(takeUntilDestroyed())
@@ -62,9 +35,5 @@ export class IntegratedBoard {
           : `Player ${gameOver.playerId} has won the game! Please join a new session to play again.`;
         this.gameOverMessage.set(message);
       });
-  }
-
-  protected closePopup(): void {
-    this.popupMessage.set(null);
   }
 }
