@@ -3,7 +3,7 @@
 }
 
 p-sidebar-aside {
-  outline: 2px solid black;
+  outline: 2px solid var(--charcoal);
   outline-offset: -2px;
 }
 
@@ -16,13 +16,13 @@ p-sidebar[data-state='expanded'] p-sidebar-header {
 }
 
 .toggle {
-  --p-button-text-primary-color: black;
+  --p-button-text-primary-color: var(--charcoal);
   --p-button-text-primary-hover-background: var(--p-surface-200);
   --p-button-text-primary-active-background: var(--p-surface-300);
 }
 
 p-sidebar-content {
-  color: black;
+  color: var(--charcoal);
   align-items: center;
   justify-content: center;
 }

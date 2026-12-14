@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   justify-content: space-evenly;
-  background: #8b5a2b;
+  background: var(--gold);
 }
 
 app-player-selection-card {
