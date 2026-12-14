@@ -1,5 +1,27 @@
-/* You can add global styles to this file, and also import other style files */
+
+:root {
+  --charcoal: #211e1b;
+  --wood: #493426;
+  --gold: #c9a66b;
+  --parchment: #f4ead8;
+  --burgundy: #873d3d;
+  --green: #456c52;
+}
 
 body {
   margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--charcoal);
+  color: var(--parchment);
+}
+
+h1, h2, h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
 }
