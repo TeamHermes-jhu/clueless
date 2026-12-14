@@ -4,7 +4,7 @@
 }
 
 .card {
-  --color: white;
+  --color: var(--parchment);
   box-sizing: border-box;
   position: relative;
   display: grid;
@@ -59,7 +59,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border: 6px double black;
+  border: 6px double var(--charcoal);
   pointer-events: none;
 }
 

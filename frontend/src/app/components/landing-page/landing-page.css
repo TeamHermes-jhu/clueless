@@ -17,9 +17,9 @@
   gap: 1rem;
   text-align: center;
   background: #8b5a2b;
-  border: 1px solid white;
+  border: 1px solid var(--parchment);
   border-radius: 17px;
-  box-shadow: 12px 17px 51px rgba(0, 0, 0, 0.22);
+  box-shadow: 12px 17px 51px color-mix(in srgb, var(--charcoal) 22%, transparent);
 }
 
 h1 {

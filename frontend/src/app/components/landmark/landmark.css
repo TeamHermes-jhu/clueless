@@ -34,11 +34,7 @@
 
 /* Hard offset box behind your own character's avatar, on its right and bottom. */
 .avatar.mine {
-  box-shadow: 6px 6px 0 black;
-}
-
-:host-context(.dark-mode) .avatar.mine {
-  box-shadow: 6px 6px 0 white;
+  box-shadow: 6px 6px 0 var(--burgundy);
 }
 
 .accusation {
@@ -59,8 +55,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* White track when the dark-mode switch is on (its handle is dark in dark mode). */
-:host-context(.dark-mode) p-toggleswitch {
-  --p-toggleswitch-checked-background: white;
-  --p-toggleswitch-checked-hover-background: var(--p-surface-200);
+/* Dark-mode switch in the palette: parchment handle when off; parchment track
+   with a charcoal handle when on. */
+p-toggleswitch {
+  --p-toggleswitch-handle-background: var(--parchment);
+  --p-toggleswitch-handle-hover-background: var(--parchment);
+  --p-toggleswitch-checked-background: var(--parchment);
+  --p-toggleswitch-checked-hover-background: color-mix(
+    in srgb,
+    var(--parchment) 85%,
+    var(--charcoal)
+  );
+  --p-toggleswitch-handle-checked-background: var(--charcoal);
+  --p-toggleswitch-handle-checked-hover-background: var(--charcoal);
 }

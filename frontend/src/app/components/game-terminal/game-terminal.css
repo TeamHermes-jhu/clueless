@@ -1,6 +1,6 @@
 :host {
   display: flex;
-  outline: 2px solid black;
+  outline: 2px solid var(--charcoal);
   outline-offset: -2px;
 }
 

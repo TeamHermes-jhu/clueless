@@ -1,19 +1,17 @@
-/*
- * Global theme.
- *
- * The theme is chosen by the class on <html>:
- *   <html class="light-mode">  or  <html class="dark-mode">
- * ThemeService sets it, starting from the OS colour-scheme setting, and the
- * dark-mode toggle next to the Accuse button changes it. PrimeNG components
- * follow the same class (darkModeSelector in app.config.ts).
- */
-
 :root {
   color-scheme: light;
 
-  --app-background: #ffffff;
-  --app-foreground: #000000;
-  --app-border-color: #000000;
+  /* Palette */
+  --charcoal: #211e1b;
+  --wood: #493426;
+  --gold: #c9a66b;
+  --parchment: #f4ead8;
+  --burgundy: #873d3d;
+  --green: #456c52;
+
+  --app-background: var(--parchment);
+  --app-foreground: var(--charcoal);
+  --app-border-color: var(--charcoal);
 
   /* Width of every separator line between the integrated-board panels. */
   --app-border-width: 2px;
@@ -22,13 +20,27 @@
 :root.dark-mode {
   color-scheme: dark;
 
-  --app-background: #18181b;
-  --app-foreground: #f4f4f5;
-  --app-border-color: #d4d4d8;
+  --app-background: var(--charcoal);
+  --app-foreground: var(--parchment);
+  --app-border-color: var(--parchment);
 }
 
 body {
   margin: 0;
+  font-family: Arial, sans-serif;
   background: var(--app-background);
   color: var(--app-foreground);
+}
+
+h1,
+h2,
+h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
 }

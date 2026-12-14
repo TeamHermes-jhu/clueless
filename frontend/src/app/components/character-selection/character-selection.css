@@ -14,7 +14,7 @@
   grid-template-columns: repeat(3, min(16vw, 22vh));
   grid-template-rows: repeat(2, auto);
   padding: 0.5rem;
-  background-color: black;
+  background-color: var(--charcoal);
   box-shadow: 6px 6px #222222;
   border: 2px solid #999999;
 }
