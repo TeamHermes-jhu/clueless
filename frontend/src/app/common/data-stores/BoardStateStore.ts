@@ -38,6 +38,7 @@ export class BoardStateStore {
   private readonly state = signal<BoardState>(BoardStateStore.load());
   private readonly requestedMove = signal<LocationKey | null>(null);
   private readonly endsAt = signal<number | null>(null);
+  private readonly suggestParentTurnTimeLeft = signal<number | null>(null);
 
   readonly locations: Signal<Readonly<Record<string, LocationKey>>> = computed(
     () => this.state().locations,
@@ -91,14 +92,20 @@ export class BoardStateStore {
     eventBus
       .on(MessageType.TurnIndication)
       .pipe(takeUntilDestroyed())
-      .subscribe(({ currentPlayer, turnSeconds }) => {
-        this.endsAt.set(Date.now() + turnSeconds * 1000);
+      .subscribe(({ currentPlayer }) => {
         this.state.update((current) => ({
           ...current,
           currentPlayerId: currentPlayer?.playerName ?? null,
           movedThisTurn: false,
         }));
         this.requestedMove.set(null);
+      });
+
+    eventBus
+      .on(MessageType.TimeLeftUpdate)
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ secondsLeft }) => {
+        this.endsAt.set(Date.now() + secondsLeft * 1000);
       });
 
     eventBus

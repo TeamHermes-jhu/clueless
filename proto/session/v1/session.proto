@@ -97,3 +97,7 @@ message GameOver {
   string player_id = 1; // The ID of the player who won the game
   bool is_message_to_winning_player = 2; // Indicates if the message is intended for the winning player
 }
+
+message TimeLeftUpdate {
+  int32 seconds_left = 1;
+}

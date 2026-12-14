@@ -33,6 +33,7 @@ export enum MessageType {
   TurnIndication,
   EliminatedMessage,
   GameOver,
+  TimeLeftUpdate,
 }
 
 export enum EventProducer {

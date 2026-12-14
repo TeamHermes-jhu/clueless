@@ -33,5 +33,6 @@ message Envelope {
     suggestion.v1.AccusationResponse accusation_response = 21;
     session.v1.EliminatedMessage eliminated_message = 22;
     session.v1.GameOver game_over = 23;
+    session.v1.TimeLeftUpdate time_left_update = 24;
   }
 }
