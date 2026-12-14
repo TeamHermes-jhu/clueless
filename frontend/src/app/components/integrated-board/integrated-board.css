@@ -1,18 +1,35 @@
+/*
+ * Separator lines: the host is painted in the border colour and every panel
+ * sits on top of it with its own background, separated by a gap of
+ * --app-border-width. Every line (including the outer frame) is therefore the
+ * same width, and no panel draws its own border.
+ */
 :host {
+  box-sizing: border-box;
   display: flex;
+  gap: var(--app-border-width);
   height: 100vh;
+  padding: var(--app-border-width);
+  background: var(--app-border-color);
 }
 
 .main {
   display: flex;
   flex: 1;
   flex-direction: column;
+  gap: var(--app-border-width);
   min-width: 0;
 }
 
 app-landmark {
   height: 20%;
   flex-shrink: 0;
+}
+
+app-landmark,
+.play-area,
+app-game-sidebar {
+  background: var(--app-background);
 }
 
 .play-area {

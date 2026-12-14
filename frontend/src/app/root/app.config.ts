@@ -8,6 +8,7 @@ import { BoardStateStore } from '../common/data-stores/BoardStateStore';
 import { CharacterSelectionStore } from '../common/data-stores/CharacterSelectionStore';
 import { PlayerStore } from '../common/data-stores/PlayerStore';
 import { EventBus } from '../common/events/event-bus/event-bus';
+import { ThemeService } from '../services/ThemeService';
 import { routes } from './app.routes';
 
 // Injected from .env at build time by tools/ng-env.ts; undefined under a plain `ng` run.
@@ -21,12 +22,14 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withRouterConfig({ canceledNavigationResolution: 'computed' })),
     provideHttpClient(),
     providePrimeNG({
-      theme: { preset: Aura },
+      // Follow the class on <html> (see styles.css) instead of the OS setting.
+      theme: { preset: Aura, options: { darkModeSelector: '.dark-mode' } },
       license: typeof PRIMENG_LICENSE === 'undefined' ? undefined : PRIMENG_LICENSE,
     }),
     { provide: EventBus, useFactory: () => new EventBus('app') },
     PlayerStore,
     provideAppInitializer(() => {
+      inject(ThemeService);
       inject(CharacterSelectionStore);
       inject(BoardStateStore);
     }),

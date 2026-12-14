@@ -27,6 +27,11 @@
   text-decoration: line-through;
 }
 
+/* Slightly lighter than the dark-mode page background (#18181b). */
+:host-context(.dark-mode) .not-possible {
+  background-color: #2e2e33;
+}
+
 .state-1 {
   background-color: #ffe6e6;
   color: #cc0000;

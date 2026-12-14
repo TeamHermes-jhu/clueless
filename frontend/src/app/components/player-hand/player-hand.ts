@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, signal, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  signal,
+  inject,
+} from '@angular/core';
 import { ButtonDirective } from 'primeng/button';
 import { Drawer } from 'primeng/drawer';
 import { PlusIcon } from 'primeng/icons';
@@ -52,6 +59,10 @@ export class PlayerHand {
   });
 
   constructor() {
+    // Load the hand as soon as the board is shown (this also covers a page reload in the
+    // middle of a game), and refresh it whenever the drawer is opened.
+    this.playerHandStore.requestHand();
+
     effect(() => {
       if (this.visible()) {
         this.playerHandStore.requestHand();

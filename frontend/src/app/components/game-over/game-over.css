@@ -15,7 +15,7 @@
   background:
     radial-gradient(circle at center, #34302a, #111111);
 
-  color: white;
+  color: var(--parchment);
   text-align: center;
 }
 
@@ -25,7 +25,7 @@
   border: 1px solid #a88b55;
   border-radius: 16px;
   background: rgba(20, 20, 20, 0.9);
-  box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 50px color-mix(in srgb, var(--charcoal) 50%, transparent);
 }
 
 .subtitle {

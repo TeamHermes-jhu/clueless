@@ -1,36 +1,42 @@
+/* Grid cell adapted from https://codepen.io/Maseone/pen/dPPPXQL */
 :host {
   display: block;
 }
 
 .card {
+  --color: var(--parchment);
   box-sizing: border-box;
-  width: 100%;
-  aspect-ratio: 3 / 5;
-  border: 1px solid white;
-  box-shadow: 12px 17px 51px rgba(0, 0, 0, 0.22);
-  backdrop-filter: blur(6px);
-  border-radius: 17px;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.5s;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  /* Percentages leave room for the 1.2x selected scale plus the double border */
+  padding: 18% 14%;
+  background-color: #181818;
   overflow: hidden;
+  cursor: pointer;
   user-select: none;
 }
 
 .card img {
   display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 3 / 5;
   object-fit: cover;
+  opacity: 0.75;
+  transition: scale 0.2s ease;
+  filter: drop-shadow(0 1px 0 var(--color)) drop-shadow(-1px 0 0 var(--color))
+    drop-shadow(1px 0 0 var(--color)) drop-shadow(0 -1px 0 var(--color));
 }
 
-.card:not(.unavailable, .selected):hover {
-  border: 1px solid black;
-  transform: scale(1.05);
+.card:focus,
+.card:focus-visible {
+  outline: 0;
 }
 
-.card:not(.unavailable, .selected):active {
-  transform: scale(0.95) rotateZ(1.7deg);
+.card:not(.unavailable, .selected):hover img,
+.card:not(.unavailable, .selected):focus-visible img {
+  opacity: 1;
 }
 
 .card.unavailable {
@@ -39,40 +45,25 @@
 
 .card.unavailable img {
   filter: grayscale(100%);
+  opacity: 0.4;
 }
 
-/* https://uiverse.io/bhaveshxrawat/dangerous-quail-58 */
 .card.selected {
+  --color: #ffda0e;
   cursor: default;
-  position: relative;
-  padding: 5px;
-  border-color: transparent;
-  background: #07182e;
+  overflow: visible;
+  background-color: #4c8ee1;
 }
 
-.card.selected::before {
+.card.selected::after {
   content: '';
   position: absolute;
-  top: -15%;
-  left: 25%;
-  width: 50%;
-  height: 130%;
-  background-image: linear-gradient(180deg, rgb(0, 183, 255), rgb(255, 48, 255));
-  animation: rotBGimg 3s linear infinite;
+  inset: 0;
+  border: 6px double var(--charcoal);
+  pointer-events: none;
 }
 
 .card.selected img {
-  position: relative;
-  z-index: 1;
-  border-radius: 12px;
-}
-
-@keyframes rotBGimg {
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
-  }
+  scale: 1.2;
+  opacity: 1;
 }

@@ -5,14 +5,16 @@
   justify-content: center;
   gap: 3rem;
   padding: 1rem;
-  outline: 2px solid black;
-  outline-offset: -2px;
 }
 
 .avatars,
 .actions {
   display: flex;
   gap: 1rem;
+}
+
+.actions {
+  align-items: center;
 }
 
 .avatar {
@@ -28,6 +30,11 @@
 
 .avatar.unused {
   opacity: 0.35;
+}
+
+/* Hard offset box behind your own character's avatar, on its right and bottom. */
+.avatar.mine {
+  box-shadow: 6px 6px 0 var(--burgundy);
 }
 
 .accusation {
@@ -46,4 +53,19 @@
 .timer strong {
   min-width: 3ch;
   font-variant-numeric: tabular-nums;
+}
+
+/* Dark-mode switch in the palette: parchment handle when off; parchment track
+   with a charcoal handle when on. */
+p-toggleswitch {
+  --p-toggleswitch-handle-background: var(--parchment);
+  --p-toggleswitch-handle-hover-background: var(--parchment);
+  --p-toggleswitch-checked-background: var(--parchment);
+  --p-toggleswitch-checked-hover-background: color-mix(
+    in srgb,
+    var(--parchment) 85%,
+    var(--charcoal)
+  );
+  --p-toggleswitch-handle-checked-background: var(--charcoal);
+  --p-toggleswitch-handle-checked-hover-background: var(--charcoal);
 }

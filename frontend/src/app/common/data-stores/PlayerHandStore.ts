@@ -26,6 +26,16 @@ export class PlayerHandStore {
       .on(MessageType.ViewHandResponse)
       .pipe(takeUntilDestroyed())
       .subscribe((hand) => this.hand.set(hand));
+
+    // Cards are dealt when the game starts, so fetch the new hand right away instead of
+    // waiting for the player to open it.
+    this.eventBus
+      .on(MessageType.StartGame)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        this.hand.set(EMPTY_HAND);
+        this.requestHand();
+      });
   }
 
   requestHand(): void {

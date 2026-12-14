@@ -5,15 +5,21 @@ import { create } from '@bufbuild/protobuf';
 import { ButtonDirective } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { Select } from 'primeng/select';
+import { ToggleSwitch } from 'primeng/toggleswitch';
 import { timer } from 'rxjs';
 import { BoardStateStore } from '../../common/data-stores/BoardStateStore';
 import { CharacterSelectionStore } from '../../common/data-stores/CharacterSelectionStore';
+import { PlayerStore } from '../../common/data-stores/PlayerStore';
 import { EventBus } from '../../common/events/event-bus/event-bus';
 import { EventProducer, MessageType } from '../../common/events/event-types/AppEvents';
 import { Characters, Rooms, Weapons } from '../../common/events/event-types/gen/cards/v1/cards_pb';
 import { EndTurnSchema } from '../../common/events/event-types/gen/session/v1/turn_indication_pb';
-import { AccusationRequestSchema, SuggestionRequestSchema } from '../../common/events/event-types/gen/suggestion/v1/suggestion_pb';
+import {
+  AccusationRequestSchema,
+  SuggestionRequestSchema,
+} from '../../common/events/event-types/gen/suggestion/v1/suggestion_pb';
 import { CardAccessService } from '../../services/CardAccessService';
+import { ThemeService } from '../../services/ThemeService';
 
 const CHARACTERS = [
   Characters.SCARLET,
@@ -24,7 +30,7 @@ const CHARACTERS = [
   Characters.PLUM,
 ];
 
-function toOptions(enumObject: object) {
+function toOptions<T extends number>(enumObject: Record<string, string | T>) {
   return Object.entries(enumObject)
     .filter(([, value]) => typeof value === 'number' && value !== 0)
     .map(([key, value]) => ({
@@ -32,13 +38,13 @@ function toOptions(enumObject: object) {
         .split('_')
         .map((word) => word[0] + word.slice(1).toLowerCase())
         .join(' '),
-      value: value as number,
+      value: value as T,
     }));
 }
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonDirective, Dialog, FormsModule, Select],
+  imports: [ButtonDirective, Dialog, FormsModule, Select, ToggleSwitch],
   selector: 'app-landmark',
   styleUrl: './landmark.css',
   templateUrl: './landmark.html',
@@ -49,8 +55,10 @@ export class Landmark {
   private readonly cardAccess = inject(CardAccessService);
   private readonly selections = inject(CharacterSelectionStore).getAll();
   private readonly turnOrder = signal<readonly string[]>([]);
+  private readonly myCharacter = inject(PlayerStore).character;
 
   protected readonly isMyTurn = this.boardState.isMyTurn;
+  protected readonly darkMode = inject(ThemeService).darkMode;
 
   private readonly tick = toSignal(timer(0, 250));
 
@@ -77,6 +85,7 @@ export class Landmark {
   protected readonly avatars = computed(() => {
     const order = this.turnOrder();
     const current = this.boardState.currentPlayerId();
+    const mine = this.myCharacter();
 
     return CHARACTERS.map((character) => {
       const playerId = this.selections().find((a) => a.character === character)?.playerId;
@@ -87,6 +96,7 @@ export class Landmark {
         seat: index < 0 ? order.length : index,
         playing: playerId !== undefined,
         isTurn: playerId !== undefined && playerId === current,
+        isMine: character === mine,
         label: playerId === undefined ? name : `${name} (${playerId})`,
         src: this.cardAccess.getCharacterImage(character),
       };
@@ -125,7 +135,7 @@ export class Landmark {
     this.eventBus.publish({
       type: MessageType.SuggestionRequest,
       producer: EventProducer.CLIENT,
-      payload: create(SuggestionRequestSchema, {  character, weapon, room  }),
+      payload: create(SuggestionRequestSchema, { character, weapon, room }),
     });
     this.suggesting.set(false);
   }

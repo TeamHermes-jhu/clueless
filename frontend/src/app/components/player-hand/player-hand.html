@@ -9,7 +9,7 @@
 </button>
 
 <p-drawer position="bottom"
-          [style]="{ outline: '2px solid black', 'outline-offset': '-2px', height: '20rem' }"
+          [style]="{ background: 'var(--app-background)', color: 'var(--app-foreground)', outline: 'var(--app-border-width) solid var(--app-border-color)', 'outline-offset': 'calc(-1 * var(--app-border-width))', height: 'auto', 'max-height': '90vh' }"
           [(visible)]="visible"
 >
 	<div class="hand">

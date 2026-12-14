@@ -1,17 +1,19 @@
 :host {
   display: flex;
+  --p-sidebar-panel-background: var(--app-background);
+  --p-sidebar-panel-color: var(--app-foreground);
 }
 
-p-sidebar-aside {
-  outline: 2px solid black;
-  outline-offset: -2px;
+/* The separator line comes from integrated-board; drop PrimeNG's own border. */
+p-sidebar[data-variant='sidebar'][data-side='right'] p-sidebar-aside {
+  border: none;
 }
 
 p-sidebar-header {
   align-items: center;
   position: relative;
   z-index: 10;
-  background: white;
+  background: var(--app-background);
 }
 
 p-sidebar[data-state='expanded'] p-sidebar-header {
@@ -19,13 +21,13 @@ p-sidebar[data-state='expanded'] p-sidebar-header {
 }
 
 .toggle {
-  --p-button-text-primary-color: black;
+  --p-button-text-primary-color: var(--app-foreground);
   --p-button-text-primary-hover-background: var(--p-surface-200);
   --p-button-text-primary-active-background: var(--p-surface-300);
 }
 
 p-sidebar-content {
-  color: black;
+  color: var(--app-foreground);
   align-items: center;
   justify-content: center;
 }

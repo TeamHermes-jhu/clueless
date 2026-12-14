@@ -16,8 +16,7 @@ export interface PendingDisprove {
 
 // How a suggestion ended. 'disproved' carries the shown card for the suggester only.
 export type DisproveResult =
-  | { outcome: 'nobody' }
-  | { outcome: 'disproved'; responderId: string; shown: Card['card'] | null };
+  { outcome: 'nobody' } | { outcome: 'disproved'; responderId: string; shown: Card['card'] | null };
 
 // Tracks the suggestion this client has been asked to disprove, if any, so the
 // player can answer it by clicking a card in their hand. Also tracks the suggestion
@@ -47,6 +46,14 @@ export class DisproveStore {
       .on(MessageType.DisproveRequest)
       .pipe(takeUntilDestroyed())
       .subscribe((disproveRequest) => {
+        // A player with no card that disproves the suggestion has nothing to pick, so
+        // they are never asked to.
+        if (disproveRequest.validCards.length === 0) {
+          this.pendingDisprove.set(null);
+
+          return;
+        }
+
         this.pendingDisprove.set({
           suggestionId: disproveRequest.suggestion?.suggestionId ?? 0,
           validCards: disproveRequest.validCards,
@@ -78,6 +85,11 @@ export class DisproveStore {
         takeUntilDestroyed(),
       )
       .subscribe(({ event: { payload } }) => {
+        // Once the suggestion is settled or cancelled, this player is no longer being asked.
+        if (this.pendingDisprove()?.suggestionId === payload.suggestionId) {
+          this.pendingDisprove.set(null);
+        }
+
         if (payload.hasCard) {
           this.result.set({
             outcome: 'disproved',
@@ -101,7 +113,12 @@ export class DisproveStore {
     this.eventBus
       .on(MessageType.TurnIndication)
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.clear());
+      .subscribe(() => {
+        // The server drops any pending disprove when the turn moves on (for example when
+        // the turn timer runs out), so stop asking this player to pick a card.
+        this.pendingDisprove.set(null);
+        this.clear();
+      });
 
     this.eventBus
       .on(MessageType.StartGame)

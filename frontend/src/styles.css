@@ -1,21 +1,40 @@
-
 :root {
+  color-scheme: light;
+
+  /* Palette */
   --charcoal: #211e1b;
   --wood: #493426;
   --gold: #c9a66b;
   --parchment: #f4ead8;
   --burgundy: #873d3d;
   --green: #456c52;
+
+  --app-background: var(--parchment);
+  --app-foreground: var(--charcoal);
+  --app-border-color: var(--charcoal);
+
+  /* Width of every separator line between the integrated-board panels. */
+  --app-border-width: 2px;
+}
+
+:root.dark-mode {
+  color-scheme: dark;
+
+  --app-background: var(--charcoal);
+  --app-foreground: var(--parchment);
+  --app-border-color: var(--parchment);
 }
 
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: var(--charcoal);
-  color: var(--parchment);
+  background: var(--app-background);
+  color: var(--app-foreground);
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-family: Georgia, 'Times New Roman', serif;
 }
 
