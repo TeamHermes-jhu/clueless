@@ -42,7 +42,15 @@
     @if (isCorrect() === false) {
       <p class="heading eliminated">
         <strong>{{ accuser() }}</strong> is incorrect and has been eliminated
+        @if (remainingPlayers(); as remaining) {
+          — {{ remaining }} {{ remaining === 1 ? 'player' : 'players' }} remaining
+        }
       </p>
+      @if (isSelfEliminated()) {
+        <p class="heading">
+          Stay in the session to watch the rest of the game and disprove suggestions as needed.
+        </p>
+      }
     } @else if (isCorrect() === true) {
       <p class="heading correct"><strong>{{ accuser() }}</strong> is correct and wins the game</p>
     }
