@@ -53,6 +53,7 @@ message Error {
 
 message Message {
   string msg = 1;
+  string player_id = 2; // Sender of a chat message; unset for server generated messages
 }
 
 message ViewHandRequest {

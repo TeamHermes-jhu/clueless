@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -33,6 +34,8 @@ const (
 	suggestNoneFmt    = "no one could disprove your suggestion"
 
 	turnSeconds = 60
+
+	maxChatMessageLength = 500
 )
 
 type inboundMessage struct {
@@ -277,6 +280,12 @@ func (s *Session) handleInbound(msg inboundMessage) {
 
 	if env.WhichPayload() == envelopev1.Envelope_GetCharacterForPlayerRequest_case {
 		s.viewPlayerCharacter(msg.from, env.GetGetCharacterForPlayerRequest())
+
+		return
+	}
+
+	if env.WhichPayload() == envelopev1.Envelope_Msg_case {
+		s.broadcastChatMessage(msg.from, env.GetMsg().GetMsg())
 
 		return
 	}
@@ -708,6 +717,26 @@ func (s *Session) broadcastMessage(msg string) {
 	s.broadcast(envelopev1.Envelope_builder{
 		Msg: sessionv1.Message_builder{
 			Msg: new(msg),
+		}.Build(),
+	}.Build())
+}
+
+func (s *Session) broadcastChatMessage(playerID, msg string) {
+	text := strings.TrimSpace(msg)
+	if text == "" {
+		return
+	}
+
+	if runes := []rune(text); len(runes) > maxChatMessageLength {
+		text = string(runes[:maxChatMessageLength])
+	}
+
+	s.logger.Info("Broadcasting chat message", "player_id", playerID)
+
+	s.broadcast(envelopev1.Envelope_builder{
+		Msg: sessionv1.Message_builder{
+			Msg:      new(text),
+			PlayerId: new(playerID),
 		}.Build(),
 	}.Build())
 }

@@ -25,6 +25,8 @@ export class SuggestionDisplay {
 
   protected readonly accuser = computed(() => this.accusationStore.active()?.playerId);
   protected readonly isCorrect = this.accusationStore.isCorrect;
+  protected readonly remainingPlayers = this.accusationStore.remainingPlayers;
+  protected readonly isSelfEliminated = this.accusationStore.isSelfEliminated;
 
   // The card that was shown, which only the suggester is told.
   private readonly shown = computed(() => {

@@ -39,3 +39,8 @@ app-board {
   min-width: 0;
 }
 
+app-chat-box {
+  width: 20rem;
+  flex-shrink: 0;
+  padding: 1rem 1rem 1rem 0;
+}

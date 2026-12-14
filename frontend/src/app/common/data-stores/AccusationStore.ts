@@ -15,15 +15,23 @@ export class AccusationStore {
   private readonly accusation = signal<SuggestionRequest | null>(null);
   private readonly correct = signal<boolean | null>(null);
   private readonly dismissed = signal(false);
+  private readonly remaining = signal<number | null>(null);
+  private readonly eliminatedSelf = signal(false);
 
-  // What was accused, or null once dismissed.
   readonly active: Signal<SuggestionRequest | null> = computed(() =>
     this.dismissed() ? null : this.accusation(),
   );
 
-  // Whether the accusation matched the case file, or null before the answer arrives.
   readonly isCorrect: Signal<boolean | null> = computed(() =>
     this.dismissed() ? null : this.correct(),
+  );
+
+  readonly remainingPlayers: Signal<number | null> = computed(() =>
+    this.dismissed() ? null : this.remaining(),
+  );
+
+  readonly isSelfEliminated: Signal<boolean> = computed(() =>
+    this.dismissed() ? false : this.eliminatedSelf(),
   );
 
   constructor() {
@@ -38,6 +46,8 @@ export class AccusationStore {
       .subscribe(({ event: { payload } }) => {
         this.accusation.set(payload.suggestion ?? null);
         this.correct.set(null);
+        this.remaining.set(null);
+        this.eliminatedSelf.set(false);
         this.dismissed.set(false);
       });
 
@@ -47,11 +57,21 @@ export class AccusationStore {
       .subscribe(({ isCorrect }) => this.correct.set(isCorrect));
 
     this.eventBus
+      .on(MessageType.EliminatedMessage)
+      .pipe(takeUntilDestroyed())
+      .subscribe((eliminated) => {
+        this.remaining.set(eliminated.remainingPlayers);
+        this.eliminatedSelf.set(eliminated.isMessageToEliminatedPlayer);
+      });
+
+    this.eventBus
       .on(MessageType.StartGame)
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
         this.accusation.set(null);
         this.correct.set(null);
+        this.remaining.set(null);
+        this.eliminatedSelf.set(false);
         this.dismissed.set(false);
       });
   }
