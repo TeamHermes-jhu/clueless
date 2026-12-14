@@ -5,8 +5,6 @@
   container-type: size;
   padding: 1rem;
   box-sizing: border-box;
-  outline: 2px solid black;
-  outline-offset: -2px;
 }
 
 .board {

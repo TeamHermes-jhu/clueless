@@ -4,8 +4,11 @@
       class="avatar"
       [class.turn]="avatar.isTurn"
       [class.unused]="!avatar.playing"
+      [class.mine]="avatar.isMine"
       [attr.src]="avatar.src"
-      [alt]="avatar.isTurn ? avatar.label + ', current turn' : avatar.label"
+      [alt]="
+        avatar.label + (avatar.isMine ? ', you' : '') + (avatar.isTurn ? ', current turn' : '')
+      "
       [title]="avatar.label"
     />
   }
@@ -20,13 +23,7 @@
   <button pButton severity="secondary" size="large" [disabled]="!isMyTurn()" (click)="endTurn()">
     End Turn
   </button>
-  <button
-    pButton
-    severity="warn"
-    size="large"
-    [disabled]="!isMyTurn()"
-    (click)="openSuggestion()"
-  >
+  <button pButton severity="warn" size="large" [disabled]="!isMyTurn()" (click)="openSuggestion()">
     Suggest
   </button>
   <button
@@ -38,6 +35,12 @@
   >
     Accuse
   </button>
+  <p-toggleswitch
+    ariaLabel="Dark mode"
+    title="Dark mode"
+    [ngModel]="darkMode()"
+    (ngModelChange)="darkMode.set($event)"
+  />
 </div>
 
 <p-dialog
@@ -50,7 +53,9 @@
     @if (roomLabel() === null) {
       <p>You must be in a room to make a suggestion.</p>
     } @else {
-      <p>Room: <strong>{{ roomLabel() }}</strong></p>
+      <p>
+        Room: <strong>{{ roomLabel() }}</strong>
+      </p>
     }
     <p-select
       [options]="suspects"
@@ -80,7 +85,6 @@
     </button>
   </div>
 </p-dialog>
-
 
 <p-dialog
   header="Make an accusation"
@@ -127,4 +131,3 @@
     </button>
   </div>
 </p-dialog>
-

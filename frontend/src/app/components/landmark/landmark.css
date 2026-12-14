@@ -5,14 +5,16 @@
   justify-content: center;
   gap: 3rem;
   padding: 1rem;
-  outline: 2px solid black;
-  outline-offset: -2px;
 }
 
 .avatars,
 .actions {
   display: flex;
   gap: 1rem;
+}
+
+.actions {
+  align-items: center;
 }
 
 .avatar {
@@ -28,6 +30,15 @@
 
 .avatar.unused {
   opacity: 0.35;
+}
+
+/* Hard offset box behind your own character's avatar, on its right and bottom. */
+.avatar.mine {
+  box-shadow: 6px 6px 0 black;
+}
+
+:host-context(.dark-mode) .avatar.mine {
+  box-shadow: 6px 6px 0 white;
 }
 
 .accusation {
@@ -46,4 +57,10 @@
 .timer strong {
   min-width: 3ch;
   font-variant-numeric: tabular-nums;
+}
+
+/* White track when the dark-mode switch is on (its handle is dark in dark mode). */
+:host-context(.dark-mode) p-toggleswitch {
+  --p-toggleswitch-checked-background: white;
+  --p-toggleswitch-checked-hover-background: var(--p-surface-200);
 }

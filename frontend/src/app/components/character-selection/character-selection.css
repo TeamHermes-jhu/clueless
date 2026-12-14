@@ -4,19 +4,17 @@
   align-items: center;
   justify-content: center;
   height: 100vh;
-  background: url('/assets/background.jpg') center / cover no-repeat;
+  background: #001a2e url('/assets/character-selection-background.jpg') center / cover no-repeat;
 }
 
-.frame {
-  box-sizing: border-box;
-  width: 70%;
-  height: 80%;
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  background: #8b5a2b;
-}
-
-app-player-selection-card {
-  width: 14%;
+/* Grid panel adapted from https://codepen.io/Maseone/pen/dPPPXQL */
+.characters {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(3, min(16vw, 22vh));
+  grid-template-rows: repeat(2, auto);
+  padding: 0.5rem;
+  background-color: black;
+  box-shadow: 6px 6px #222222;
+  border: 2px solid #999999;
 }

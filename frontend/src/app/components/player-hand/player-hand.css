@@ -15,7 +15,7 @@
 }
 
 .hand {
-  color: black;
+  color: var(--app-foreground);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -82,4 +82,23 @@
   height: 3rem;
   padding: 0.5rem;
   line-height: 1rem;
+}
+
+/* Dark mode: invert the open-hand button and the cards (outline, background, name). */
+:host-context(.dark-mode) .open-hand {
+  --p-button-primary-color: black;
+  --p-button-primary-hover-color: black;
+  --p-button-primary-active-color: black;
+  --p-button-primary-background: white;
+  --p-button-primary-border-color: white;
+  --p-button-primary-hover-background: var(--p-surface-200);
+  --p-button-primary-hover-border-color: var(--p-surface-200);
+  --p-button-primary-active-background: var(--p-surface-300);
+  --p-button-primary-active-border-color: var(--p-surface-300);
+}
+
+:host-context(.dark-mode) .card {
+  border-color: white;
+  background: black;
+  color: white;
 }
